@@ -23,7 +23,7 @@
    ===================================================================== */
 const CONFIG = {
   // 위쪽 출처 카드 "시공 사례" 버튼 주소 (1블럭 시공 사례 글 주소가 나오면 교체)
-  caseStudyUrl: "https://blog.naver.com/ligadesign1",
+  caseStudyUrl: "https://cafe.naver.com/f-e/cafes/30847252/menus/210",
 
   // 위쪽 출처 카드: 업체 이름 · 하는 일 · 전화번호 (번호가 비어 있으면 전화 버튼이 숨겨짐)
   source: { name: "바움커튼", does: "커튼 · 블라인드", phone: "031-264-9999" },
@@ -1063,7 +1063,8 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   $("srcName").textContent = SRCI.name || "";
   $("srcDoes").textContent = SRCI.does || "";
   const tel = String(SRCI.phone || "").replace(/[^0-9+]/g, "");
-  if (tel) { const c = $("callLink"); c.href = "tel:" + tel; c.textContent = "전화 " + SRCI.phone; c.hidden = false; }
+  if (tel) { const c = $("callLink"); c.href = "tel:" + tel; c.innerHTML = `<span style="display:block;line-height:1.2">📞 전화 걸기<small style="display:block;font-size:11.5px;font-weight:600;opacity:.8">${esc(SRCI.phone)}</small></span>`; c.setAttribute("aria-label", "바움커튼에 전화 걸기 " + SRCI.phone); c.hidden = false; }
+  $("caseLink").setAttribute("aria-label", "1블럭 시공 사례 (네이버 카페, 새 창)");
 
   // 계산기 도움말
   const th = CONFIG.boxThresholds, cm = (v) => (v / 10).toLocaleString("ko-KR") + "cm";
