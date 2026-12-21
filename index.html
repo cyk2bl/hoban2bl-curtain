@@ -47,7 +47,18 @@ const CONFIG = {
   railSideExtra: 100,                   // 레일을 창 양옆으로 각각 더 내는 길이(mm)
   floorGap: 10,                         // 커튼 밑단을 바닥에서 띄우는 높이(mm)
   blindMaxPanel: 1800,                  // 블라인드 한 장 권장 최대 폭(mm), 넘으면 나눠서 추천
-  blindExtraH: 100                      // 블라인드 창틀 설치 시 위아래 여유 합계(mm)
+  blindExtraH: 100,                     // 블라인드 창틀 설치 시 위아래 여유 합계(mm)
+
+  // 직접 만들기(셀프 제작) 계산 — 모두 mm
+  diy: {
+    hemBottom: 200,      // 밑단: 10cm 두 번 접기
+    hemTop: 50,          // 윗단: 테이프 다는 접는 여유
+    hemSide: 50,         // 옆단 한쪽: 2.5cm 두 번 접기
+    seam: 20,            // 원단 두 폭을 이을 때 줄어드는 길이(양쪽 1cm씩)
+    ma: 900,             // 1마 길이
+    hookGap: 100,        // 고리(핀) 간격: 완성 커튼 약 10cm마다 1개
+    fabricWidths: [1400, 2800]  // 일반 폭 140cm(세로로 사용), 광폭 280cm(가로로 사용)
+  }
 };
 
 /* =====================================================================
@@ -529,6 +540,15 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   .pk-grid button small{font-size:10px;font-weight:500;opacity:.75;margin-left:1px}
   .pk-grid button.mine::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#e0803a}
   .pk-hint{font-size:10.5px;color:var(--ink3);margin:6px 0 0}
+  .pk-top{display:flex;align-items:center;justify-content:space-between;margin-top:-4px}
+  .pk-reset{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:30px;padding:0 9px;font-size:11.5px;font-weight:700;color:var(--ink2);cursor:pointer}
+
+  /* 맨 위로 (홈) */
+  .to-top{position:fixed;right:max(14px, calc(50% - 226px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:15;
+          width:54px;height:54px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.96);
+          box-shadow:0 4px 14px rgba(28,38,53,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;
+          font-size:10px;font-weight:700;color:var(--ink2);cursor:pointer;line-height:1.1}
+  .to-top span{font-size:20px;line-height:1;color:var(--ink)}
 
   /* 내려가면 위에 붙는 얇은 막대 */
   .mini{position:fixed;left:0;right:0;top:0;z-index:20;background:rgba(255,255,255,.97);backdrop-filter:blur(6px);
@@ -613,6 +633,28 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   .check li+li{margin-top:4px}
   .hint{font-size:11.5px;color:var(--ink3);margin:8px 0 0}
 
+  /* 직접 만들기 */
+  .diy{margin-top:12px;border:1px solid #c9dde8;border-radius:10px;background:#fff}
+  .diy summary{min-height:46px;display:flex;align-items:center;padding:0 12px;cursor:pointer;font-weight:700;font-size:14px;color:var(--accent-ink);list-style:none}
+  .diy summary::-webkit-details-marker{display:none}
+  .diy summary::after{content:"펼치기";margin-left:auto;font-size:12px;font-weight:500;color:var(--ink3)}
+  .diy[open] summary::after{content:"접기"}
+  .diy-body{padding:0 12px 12px}
+  .diy-opts{display:grid;gap:8px;margin-bottom:12px}
+  .diy-opts > div,.diy-opts > label{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink2)}
+  .diy-seg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .diy-seg button{min-height:38px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer}
+  .diy-seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+  .diy-rep{display:flex;align-items:center;gap:6px;font-weight:500;color:var(--ink3)}
+  .diy-rep input{width:90px;min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px;font:inherit;font-weight:700;text-align:right;color:var(--ink)}
+  .diy dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline}
+  .diy dt{font-size:13px;color:var(--ink3)}
+  .diy dd{margin:0;text-align:right;font-weight:700;font-size:15px}
+  .diy dd small{font-weight:500;color:var(--ink3);font-size:11.5px;display:block}
+  .diy-big{font-size:22px;color:var(--accent-ink)}
+  .diy-note{font-size:11.5px;color:var(--ink3);margin:10px 0 0}
+  .diy-warn{font-size:12.5px;color:#a4531a;background:#fdf0e6;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+
   /* 출처 카드 */
   .source{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfcfd}
   .source h3{font-size:13.5px;margin:0;color:var(--ink)}
@@ -663,7 +705,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
 
   <!-- 고르기 -->
   <section class="picker" id="picker" aria-label="타입과 공간 고르기">
-    <div class="pk-label">평형</div>
+    <div class="pk-label pk-top"><span>평형</span><button type="button" class="pk-reset" id="resetAll">↺ 처음으로</button></div>
     <div class="pk-grid" id="sizeGrid" style="grid-template-columns:repeat(3,1fr)"></div>
     <div class="pk-label">타입</div>
     <div class="pk-grid" id="typeGrid"></div>
@@ -734,6 +776,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
 
   <p class="foot" id="foot"></p>
 </div>
+<button type="button" class="to-top" id="toTop" aria-label="맨 위로" hidden><span aria-hidden="true">⌂</span>맨 위로</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -744,7 +787,8 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   const typeIds = Object.keys(types);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const S = { type: types[CONFIG.defaultType] ? CONFIG.defaultType : typeIds[0], room: null, unit: CONFIG.defaultUnit === "cm" ? "cm" : "mm", style: "pinch" };
+  const S = { type: types[CONFIG.defaultType] ? CONFIG.defaultType : typeIds[0], room: null, unit: CONFIG.defaultUnit === "cm" ? "cm" : "mm", style: "pinch",
+              diy: { open: false, panels: null, fw: 1400, rep: 0 } };
 
   // 주소 뒤 #84A/거실 로 바로 열기 (카톡 공유용)
   try {
@@ -925,6 +969,55 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     $("miniDims").textContent = `창 ${fmt(R.w)}×${fmt(R.h)}${S.unit}${R.mine ? " · 내 실측" : ""}`;
   }
 
+  /* ---------- 직접 만들기 (원단 구입량 · 시접 · 부자재) ---------- */
+  const maOf = (mm) => Math.ceil(mm / CONFIG.diy.ma * 2) / 2;   // 0.5마 단위 올림
+  function diyHtml(rail, fabric, drop, k) {
+    const D = CONFIG.diy, st = S.diy;
+    const panels = st.panels || (rail >= 1500 ? 2 : 1);
+    const flatW = fabric / panels;                          // 한 장 주름 펴기 전 폭(완성)
+    const cutW = flatW + D.hemSide * 2;                      // 옆단 시접 포함
+    const cutH = drop + D.hemBottom + D.hemTop;              // 밑단·윗단 시접 포함
+    // 무늬 반복(cm 입력 → mm): 일반 폭을 이어 붙일 때만 조각 길이에 영향 (광폭은 이음선 없음)
+    const rep = st.fw === 1400 ? Math.max(0, st.rep || 0) * 10 : 0;
+    const cutHrep = rep ? Math.ceil(cutH / rep) * rep : cutH;
+    const hooks = Math.ceil(rail / panels / D.hookGap) + 1;   // 한 장당
+    const tape = Math.ceil((flatW * panels + 300) / 1000 * 2) / 2;  // m, 여유 30cm
+
+    const seg = (name, val, items) => `<div class="diy-seg">${items.map(([v, t]) =>
+      `<button type="button" data-diy-${name}="${v}" aria-pressed="${v === val}">${t}</button>`).join("")}</div>`;
+    let body = `
+      <div class="diy-opts">
+        <div><span>장수</span>${seg("panels", panels, [[1, "1장"], [2, "2장 (양쪽)"]])}</div>
+        <div><span>원단 폭</span>${seg("fw", st.fw, [[1400, "140cm 일반"], [2800, "280cm 광폭"]])}</div>
+        ${st.fw === 1400 ? `<label><span>무늬 반복</span><span class="diy-rep"><input id="diyRep" inputmode="numeric" value="${st.rep || ""}" placeholder="없음"> cm</span></label>` : ""}
+      </div>`;
+
+    let rows = [
+      ["한 장 재단 높이", `${plain(rep ? cutHrep : cutH)}<small>완성 ${plain(drop)} + 밑단 ${plain(D.hemBottom)} + 윗단 ${plain(D.hemTop)}${rep ? ` → 무늬 ${st.rep}cm 단위로 올림` : ""}</small>`],
+      ["한 장 재단 폭", `${plain(cutW)}<small>주름 펴기 전 ${plain(flatW)} + 양옆 ${plain(D.hemSide)}씩</small>`]
+    ];
+    let buy, warn = "";
+    if (st.fw === 1400) {
+      const n = Math.max(1, Math.ceil((cutW - D.seam) / (1400 - D.seam)));   // 한 장에 이어 붙일 폭 수
+      const cuts = n * panels, total = cuts * cutHrep;
+      rows.push(["원단 자르기", `${cuts}조각<small>한 장에 140cm 폭 ${n}개 이어 붙임 × ${panels}장 · 조각마다 ${plain(cutHrep)}</small>`]);
+      buy = { mm: total, note: `${plain(cutHrep)} × ${cuts}조각` };
+    } else {
+      if (cutH > 2800) warn = `재단 높이가 ${plain(cutH)}라 광폭(280cm)으로는 모자랍니다. 140cm 일반 폭을 고르세요.`;
+      const total = cutW * panels;
+      rows.push(["원단 자르기", `${panels}조각<small>원단을 눕혀 280cm 폭을 커튼 높이로 씀 · 이음선 없음</small>`]);
+      buy = { mm: total, note: `${plain(cutW)} × ${panels}장` };
+    }
+    rows.push(["사야 할 원단", `<b class="diy-big">${maOf(buy.mm)}마</b><small>${buy.note} = ${plain(buy.mm)} · 1마 ${D.ma / 10}cm, 0.5마 단위 올림</small>`]);
+    rows.push([S.style === "pinch" ? "나비주름 테이프" : "커튼 테이프", `${tape}m<small>윗단 전체 길이 + 여유 30cm</small>`]);
+    rows.push(["고리(핀)", `${hooks * panels}개<small>한 장 ${hooks}개 · 레일 러너도 같은 수 이상 필요</small>`]);
+
+    body += warn ? `<p class="diy-warn">${esc(warn)}</p>` : "";
+    body += `<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd class="num">${b}</dd>`).join("")}</dl>
+      <p class="diy-note">원단 가게마다 1마 길이(90~91cm)와 폭이 조금씩 다릅니다. 살 때 실제 원단 폭을 확인하고, 처음이면 0.5마 더 사 두면 안전합니다.</p>`;
+    return `<details class="diy"${st.open ? " open" : ""}><summary>✂ 직접 만들기 · 원단 몇 마?</summary><div class="diy-body">${body}</div></details>`;
+  }
+
   function renderCalc() {
     const R = cur();
     document.querySelectorAll("#styleSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.style === S.style));
@@ -935,7 +1028,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     // 커튼 높이: 싱크대 위 창(counter)은 창 세로 + 위아래 10cm, 나머지는 천장(박스)~바닥 − 띄움
     const dropFull = R.counter ? (R.h ? R.h + 200 : null) : (R.ceil ? R.ceil - gap : null);
     const dropNote = R.counter ? `창 세로 + 위아래 ${plain(100)}씩 (싱크대 위라 바닥까지 안 내림)` : `천장(박스)~바닥 − ${plain(gap)}`;
-    let rows = [], checks = [];
+    let rows = [], checks = [], diy = "";
 
     if (S.style === "pinch" || S.style === "flat") {
       const k = S.style === "pinch" ? CONFIG.fullness.pinch : CONFIG.fullness.flat;
@@ -948,6 +1041,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
         ["권장 원단 폭", `${plain(fabric)}<small>레일 × ${k}배${two ? ` · 양창이면 한 장 ${plain(fabric / 2)}` : ""}</small>`],
         ["커튼 높이", dropFull ? `${plain(dropFull)}<small>${dropNote}</small>` : "—"]
       ];
+      if (dropFull) diy = diyHtml(rail, fabric, dropFull, k);
       checks = [
         R.counter ? "싱크대·수전에 닿지 않게 짧은 카페 커튼 길이로" : `밑단은 바닥에서 ${fmt(gap)}~${fmt(gap * 1.5)}${S.unit} 띄우기 (끌림 방지)`,
         !hasBox ? "커튼박스가 없으면 천장이나 창 위 벽에 브라켓으로 레일 설치" :
@@ -973,7 +1067,9 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
         "세대마다 ±1~2cm 차이 — 주문 전 직접 실측"
       ];
     }
-    out.innerHTML = `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd class="num">${v}</dd>`).join("")}</dl>
+    if (S.style === "blind") diy = `<details class="diy"${S.diy.open ? " open" : ""}><summary>✂ 직접 만들기</summary>
+        <div class="diy-body"><p class="diy-note">블라인드는 줄·날개 부품 때문에 직접 만들기 어렵습니다. 위 치수로 <b>완제품 맞춤 주문</b>을 권장합니다.</p></div></details>`;
+    out.innerHTML = `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd class="num">${v}</dd>`).join("")}</dl>${diy}
       <div class="check"><b>주문 전 확인</b><ul>${checks.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>
       <p class="hint">업체·원단마다 배수와 여유값이 다릅니다. 견적 전 대략 크기를 가늠하는 용도로만 쓰세요.</p>`;
   }
@@ -1050,8 +1146,31 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     new IntersectionObserver(([en]) => {
       const show = !en.isIntersecting && en.boundingClientRect.top < 0;
       $("mini").classList.toggle("show", show); $("mini").setAttribute("aria-hidden", String(!show));
+      $("toTop").hidden = !show;
     }).observe($("picker"));
   }
+  // 맨 위로 · 처음으로(선택과 계산 설정을 처음대로, 내가 넣은 실측값은 그대로 둠)
+  $("toTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  $("resetAll").addEventListener("click", () => {
+    S.type = types[CONFIG.defaultType] ? CONFIG.defaultType : typeIds[0]; S.room = null;
+    S.unit = CONFIG.defaultUnit === "cm" ? "cm" : "mm"; S.style = "pinch"; S.editing = false;
+    S.diy = { open: false, panels: null, fw: 1400, rep: 0 };
+    document.querySelectorAll("details.help").forEach((d) => { d.open = false; });
+    render(); window.scrollTo({ top: 0, behavior: "smooth" });
+    toast("처음 화면으로 돌렸어요 (내가 넣은 실측값은 그대로)");
+  });
+
+  // 직접 만들기: 펼침 상태 · 장수 · 원단 폭 · 무늬 반복
+  $("calc").addEventListener("toggle", (e) => { if (e.target.classList.contains("diy")) S.diy.open = e.target.open; }, true);
+  $("calc").addEventListener("click", (e) => {
+    const p = e.target.closest("[data-diy-panels]"), f = e.target.closest("[data-diy-fw]");
+    if (p) { S.diy.panels = +p.dataset.diyPanels; renderCalc(); }
+    if (f) { S.diy.fw = +f.dataset.diyFw; renderCalc(); }
+  });
+  $("calc").addEventListener("change", (e) => {
+    if (e.target.id !== "diyRep") return;
+    const v = parseFloat(e.target.value); S.diy.rep = isFinite(v) && v > 0 && v < 300 ? Math.round(v * 10) / 10 : 0; renderCalc();
+  });
   $("styleSeg").addEventListener("click", (e) => {
     const b = e.target.closest("[data-style]"); if (!b) return;
     S.style = b.dataset.style; renderCalc();
@@ -1088,6 +1207,19 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
       <dd>천장(박스 안)에서 바닥까지 잰 뒤 ${cm(CONFIG.floorGap)}쯤 빼서 밑단이 바닥에 끌리지 않게 합니다. 싱크대 위 주방 창은 창 세로에 위아래 10cm씩만 더합니다.</dd>
       <dt>커튼박스 폭 배지</dt>
       <dd>${cm(th.motorMin)} 이상이면 겉·속커튼 두 줄에 전동레일도 여유, ${cm(th.manualMin)}~${cm(th.motorMin - 10)}는 수동 두 줄, 그보다 얕으면 한 줄 커튼이나 블라인드가 무난합니다.</dd>
+    </dl>
+    <h4>직접 만들기 (원단 몇 마?)</h4>
+    <dl>
+      <dt>시접</dt>
+      <dd>접어서 바느질하는 여유분. 밑단 ${cm(CONFIG.diy.hemBottom)}(두 번 접기), 윗단 ${cm(CONFIG.diy.hemTop)}, 옆단 한쪽 ${cm(CONFIG.diy.hemSide)}씩을 완성 크기에 더해 자릅니다.</dd>
+      <dt>140cm 일반 폭 / 280cm 광폭</dt>
+      <dd>일반 폭은 원단을 세워서 쓰므로 넓은 커튼은 여러 폭을 이어 붙입니다(이을 때마다 ${cm(CONFIG.diy.seam)} 줄어듦). 광폭은 원단을 눕혀 280cm를 커튼 높이로 쓰므로 이음선이 없고, 쉬폰 속커튼에 많이 씁니다.</dd>
+      <dt>마</dt>
+      <dd>원단을 파는 길이 단위. 여기서는 1마 = ${cm(CONFIG.diy.ma)}로 계산하고 0.5마 단위로 올립니다.</dd>
+      <dt>무늬 반복</dt>
+      <dd>무늬가 있으면 장마다 무늬 높이를 맞춰야 해서, 조각 길이를 무늬 반복 길이 단위로 올립니다. 민무늬면 비워 두세요.</dd>
+      <dt>고리(핀)와 러너</dt>
+      <dd>완성 커튼 약 ${cm(CONFIG.diy.hookGap)}마다 하나씩. 레일의 러너(바퀴)도 같은 수 이상 있어야 합니다.</dd>
     </dl>
     <h4>직접 재는 법 (주문 전 꼭)</h4>
     <ol>
