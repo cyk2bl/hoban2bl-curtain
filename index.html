@@ -26,7 +26,7 @@ const CONFIG = {
   caseStudyUrl: "https://blog.naver.com/ligadesign1",
 
   // 위쪽 출처 카드: 업체 이름 · 하는 일 · 전화번호 (번호가 비어 있으면 전화 버튼이 숨겨짐)
-  source: { name: "바움커튼", does: "커튼 · 블라인드", phone: "" },
+  source: { name: "바움커튼", does: "커튼 · 블라인드", phone: "031-264-9999" },
 
   // 평면도 그림 폴더 (index.html 기준 상대 경로)
   floorplanDir: "assets/floorplans/",
@@ -495,6 +495,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     --r:14px;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   html,body{margin:0;background:#fff;color:var(--ink)}
   body{font-family:"Pretendard","Apple SD Gothic Neo",-apple-system,BlinkMacSystemFont,"Malgun Gothic","Noto Sans KR",sans-serif;
        font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%;word-break:keep-all}
@@ -511,28 +512,54 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   .sample::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink3)}
   .sample[hidden]{display:none}
 
-  /* 타입 칩 + 단위 */
-  .bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);
-       margin:0 -16px;padding:8px 16px 8px;border-bottom:1px solid var(--line)}
   .row{display:flex;align-items:center;gap:10px}
-  .chips{position:relative;display:flex;gap:8px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px 0}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;min-height:44px;min-width:64px;padding:0 16px;border-radius:12px;border:1px solid var(--line);
-        background:#fff;font-weight:600;font-size:15px;cursor:pointer}
-  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
   .unit{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:0 0 auto}
   .unit button{min-height:44px;min-width:48px;border:0;background:#fff;font-size:14px;font-weight:600;color:var(--ink3);cursor:pointer}
   .unit button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink)}
-  .tabs{position:relative;display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
-  .tab{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--soft);
-       font-size:14.5px;font-weight:600;color:var(--ink2);cursor:pointer}
-  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+
+  /* 고르기: 평형 → 타입 → 공간 (옆으로 밀 필요 없이 한눈에) */
+  .picker{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-top:6px}
+  .pk-label{font-size:12px;font-weight:700;color:var(--ink3);margin:10px 0 6px}
+  .pk-label:first-child{margin-top:0}
+  .pk-grid{display:grid;gap:6px}
+  .pk-grid button{min-height:46px;border-radius:11px;border:1px solid var(--line);background:#fff;cursor:pointer;
+                  font-size:15px;font-weight:700;color:var(--ink2);padding:0 4px;position:relative}
+  .pk-grid button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  #roomGrid button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+  .pk-grid button small{font-size:11px;font-weight:500;opacity:.75;margin-left:1px}
+  .pk-grid button.mine::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#e0803a}
+  .pk-hint{font-size:11.5px;color:var(--ink3);margin:8px 0 0}
+
+  /* 내려가면 위에 붙는 얇은 막대 */
+  .mini{position:fixed;left:0;right:0;top:0;z-index:20;background:rgba(255,255,255,.97);backdrop-filter:blur(6px);
+        border-bottom:1px solid var(--line);transform:translateY(-110%);transition:transform .18s}
+  .mini.show{transform:none}
+  .mini .in{max-width:480px;margin:0 auto;padding:6px 16px;display:flex;align-items:center;gap:10px}
+  .mini b{font-size:15px}
+  .mini span{font-size:13px;color:var(--ink2);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13.5px;cursor:pointer}
 
   /* 카드 */
   .card{border:1px solid var(--line);border-radius:var(--r);margin-top:14px;overflow:hidden;background:#fff}
-  .card-h{display:flex;align-items:baseline;justify-content:space-between;padding:12px 14px 0}
+  .card-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 14px 0}
   .card-h h2{font-size:15px;margin:0}
+  .card-h.mid{align-items:center}
+  .mine-tag{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:7px;background:#fdf0e6;color:#a4531a;font-size:11.5px;font-weight:700;vertical-align:2px}
+  .mine-tag[hidden]{display:none}
+  .edit-btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent-soft);
+            color:var(--accent-ink);font-weight:700;font-size:13.5px;cursor:pointer;flex:0 0 auto}
+  .form{display:grid;gap:8px}
+  .form label{display:grid;grid-template-columns:1fr 132px;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink2)}
+  .form .inp{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;padding-right:10px}
+  .form .inp.bad{border-color:#c0392b}
+  .form input{width:100%;min-height:44px;border:0;background:transparent;font:inherit;font-size:17px;font-weight:700;
+              padding:0 8px 0 12px;text-align:right;color:var(--ink);outline:none}
+  .form .inp span{font-size:13px;color:var(--ink3)}
+  .form small{display:block;font-size:11px;font-weight:500;color:var(--ink3)}
+  .form-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+  .form-btns .btn{margin-top:0}
+  .form-note{font-size:11.5px;color:var(--ink3);margin:2px 0 0}
+  .linkbtn{border:0;background:none;color:var(--accent-ink);font-weight:700;font-size:13px;cursor:pointer;min-height:40px;padding:0 2px;text-decoration:underline}
   .card-h small{color:var(--ink3);font-size:12px}
   .pad{padding:12px 14px 14px}
 
@@ -587,7 +614,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   .hint{font-size:11.5px;color:var(--ink3);margin:8px 0 0}
 
   /* 출처 카드 */
-  .source{margin:4px 0 10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfcfd}
+  .source{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfcfd}
   .source h3{font-size:13.5px;margin:0;color:var(--ink)}
   .source .does{font-weight:500;color:var(--ink3);font-size:12px;margin-left:2px}
   .source p{font-size:11px;line-height:1.45;color:var(--ink3);margin:8px 0 0}
@@ -598,8 +625,8 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   .source a[hidden]{display:none}
 
   /* 도움말 */
-  .help{margin:0 0 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
-  .help summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;font-size:14px;font-weight:700;
+  .help{margin:14px 0 0;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+  .help summary{min-height:50px;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;font-size:14px;font-weight:700;
                 color:var(--accent-ink);list-style:none}
   .help summary::-webkit-details-marker{display:none}
   .help summary::before{content:"?";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;
@@ -634,7 +661,30 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     </div>
   </header>
 
-  <!-- 실측 자료 출처 (상단) -->
+  <!-- 고르기 -->
+  <section class="picker" id="picker" aria-label="타입과 공간 고르기">
+    <div class="pk-label">평형</div>
+    <div class="pk-grid" id="sizeGrid" style="grid-template-columns:repeat(3,1fr)"></div>
+    <div class="pk-label">타입</div>
+    <div class="pk-grid" id="typeGrid"></div>
+    <div class="pk-label">공간</div>
+    <div class="pk-grid" id="roomGrid" style="grid-template-columns:repeat(4,1fr)"></div>
+    <p class="pk-hint">평면도의 창을 눌러도 공간이 바뀝니다. 주황 점 = 내가 고친 값이 있는 공간</p>
+  </section>
+
+  <!-- 내려가면 위에 붙는 막대 -->
+  <div class="mini" id="mini" aria-hidden="true">
+    <div class="in"><b id="miniWhere"></b><span id="miniDims" class="num"></span><button type="button" id="miniBtn">바꾸기</button></div>
+  </div>
+
+  <!-- 평면도 -->
+  <section class="card" aria-labelledby="planTitle">
+    <div class="card-h"><h2 id="planTitle">평면도</h2><small id="planNote"></small></div>
+    <div class="plan" id="plan"></div>
+    <div class="memo" id="memo"></div>
+  </section>
+
+  <!-- 실측 자료 출처 -->
   <aside class="source" aria-label="실측 자료 협조">
     <h3>실측 자료 협조 · <span id="srcName"></span> <span class="does" id="srcDoes"></span></h3>
     <div class="src-btns">
@@ -645,23 +695,15 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
        입주민 편의를 위해 실측 데이터를 무상 제공한 출처를 표기하며, 타 업체도 공익 정보 제공 시 동일하게 반영합니다.</p>
   </aside>
 
-  <div class="bar">
-    <div class="chips" id="typeChips" role="group" aria-label="타입 선택"></div>
-    <div class="tabs" id="roomTabs" role="tablist" aria-label="공간"></div>
-  </div>
-
-  <!-- 평면도 -->
-  <section class="card" aria-labelledby="planTitle">
-    <div class="card-h"><h2 id="planTitle">평면도</h2><small id="planNote"></small></div>
-    <div class="plan" id="plan"></div>
-    <div class="memo" id="memo"></div>
-  </section>
-
   <!-- 실측 -->
   <section class="card" aria-labelledby="mTitle">
-    <div class="card-h"><h2 id="mTitle">핵심 실측</h2><small id="mWhere"></small></div>
+    <div class="card-h mid">
+      <div><h2 id="mTitle">핵심 실측<span class="mine-tag" id="mineTag" hidden>내 실측</span></h2><small id="mWhere"></small></div>
+      <button type="button" class="edit-btn" id="editBtn">수정</button>
+    </div>
     <div class="pad">
-      <div class="grid">
+      <div class="form" id="editForm" hidden></div>
+      <div class="grid" id="viewGrid">
         <div class="m"><div class="k">창문 가로</div><div class="v num" id="vW"></div><div class="s num" id="vWall"></div></div>
         <div class="m"><div class="k">창문 세로</div><div class="v num" id="vH"></div><div class="s num" id="vCeil"></div></div>
         <div class="m wide">
@@ -676,9 +718,8 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
 
   <!-- 계산기 -->
   <section class="card" aria-labelledby="cTitle">
-    <div class="card-h"><h2 id="cTitle">스타일 계산기</h2><small>참고용</small></div>
+    <div class="card-h mid"><h2 id="cTitle">스타일 계산기</h2><button type="button" class="linkbtn" id="helpJump">용어 도움말 ↓</button></div>
     <div class="pad">
-      <details class="help" id="help"><summary>도움말 · 용어와 재는 법</summary><div class="body" id="helpBody"></div></details>
       <div class="seg" id="styleSeg">
         <button type="button" data-style="pinch">나비주름<span>약 2배</span></button>
         <button type="button" data-style="flat">민자주름<span>약 1.5배</span></button>
@@ -687,6 +728,9 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
       <div class="res" id="calc"></div>
     </div>
   </section>
+
+  <!-- 도움말 (맨 아래) -->
+  <details class="help" id="help"><summary>도움말 · 용어와 재는 법</summary><div class="body" id="helpBody"></div></details>
 
   <p class="foot" id="foot"></p>
 </div>
@@ -732,21 +776,35 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     return { cls: "b1", text: "단일 커튼/블라인드 권장" };
   }
 
-  /* ---------- 그리기 ---------- */
-  function renderChips() {
-    $("typeChips").innerHTML = typeIds.map((t) =>
-      `<button type="button" class="chip" data-type="${esc(t)}" aria-pressed="${t === S.type}">${esc(types[t].label || t)}</button>`).join("");
-    // 고른 타입이 화면 밖이면 가로로 보이게 (페이지 세로 위치는 그대로)
-    const on = $("typeChips").querySelector('[aria-pressed="true"]');
-    if (on) { const c = $("typeChips"); c.scrollLeft = on.offsetLeft - (c.clientWidth - on.offsetWidth) / 2; }
-    document.querySelectorAll(".unit button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.unit === S.unit));
+  /* ---------- 내가 잰 값 (이 기기 브라우저에만 저장) ---------- */
+  const MY_KEY = "hoban2bl-curtain:mine";
+  let mine = {};
+  try { mine = JSON.parse(localStorage.getItem(MY_KEY) || "{}") || {}; } catch (e) { mine = {}; }
+  const saveMine = () => { try { localStorage.setItem(MY_KEY, JSON.stringify(mine)); return true; } catch (e) { return false; } };
+  const keyOf = (t, r) => t + "/" + r;
+  // 화면에 쓰는 값 = 기본 자료 + 내가 고친 값
+  function cur() {
+    const base = (types[S.type].rooms || {})[S.room] || {};
+    const m = mine[keyOf(S.type, S.room)];
+    return m ? Object.assign({}, base, m.v, { mine: true, savedAt: m.at }) : base;
   }
 
-  function renderTabs() {
+  /* ---------- 그리기 ---------- */
+  const groupOf = (t) => t.slice(0, 2);
+  const groups = [...new Set(typeIds.map(groupOf))];
+  function renderPicker() {
+    const g = groupOf(S.type);
+    $("sizeGrid").innerHTML = groups.map((x) =>
+      `<button type="button" data-size="${esc(x)}" aria-pressed="${x === g}">${esc(x)}<small>㎡</small></button>`).join("");
+    const inG = typeIds.filter((t) => groupOf(t) === g);
+    $("typeGrid").style.gridTemplateColumns = `repeat(${Math.max(inG.length, 3)},1fr)`;
+    $("typeGrid").innerHTML = inG.map((t) =>
+      `<button type="button" data-type="${esc(t)}" aria-pressed="${t === S.type}">${esc(types[t].label || t)}</button>`).join("");
     const rs = roomsOf(S.type);
     if (!rs.includes(S.room)) S.room = rs[0] || null;
-    $("roomTabs").innerHTML = rs.map((r) =>
-      `<button type="button" class="tab" role="tab" data-room="${esc(r)}" aria-selected="${r === S.room}">${esc(r)}</button>`).join("");
+    $("roomGrid").innerHTML = rs.map((r) =>
+      `<button type="button" data-room="${esc(r)}" aria-pressed="${r === S.room}" class="${mine[keyOf(S.type, r)] ? "mine" : ""}">${esc(r)}</button>`).join("");
+    document.querySelectorAll(".unit button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.unit === S.unit));
   }
 
   function placeholderSVG(file) {
@@ -807,8 +865,49 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
       (list.length ? `<ul>${list.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : `<div>등록된 특이사항이 없습니다.</div>`);
   }
 
+  // 수정 칸: 단위에 맞춰 보여 주고 mm 로 저장
+  const FIELDS = [
+    ["w", "창문 가로", ""], ["h", "창문 세로", ""], ["ceil", "천장~바닥", "커튼박스 안에서 잰 높이"],
+    ["box", "커튼박스 폭(깊이)", "벽에서 박스 앞면까지"], ["wall", "방 벽~벽", "선택 · 박스가 벽까지면 레일 길이"]
+  ];
+  const toUnit = (mm) => (mm == null || mm === "" ? "" : S.unit === "cm" ? String(Math.round(mm) / 10) : String(Math.round(mm)));
+  function renderForm() {
+    const R = cur();
+    const fs = FIELDS.filter(([k]) => !(k === "ceil" && R.counter));
+    $("editForm").innerHTML = fs.map(([k, label, sub]) =>
+      `<label><span>${label}${sub ? `<small>${sub}</small>` : ""}</span>
+        <div class="inp"><input inputmode="decimal" autocomplete="off" data-k="${k}" value="${esc(toUnit(R[k]))}" aria-label="${label}"><span>${S.unit}</span></div></label>`).join("") +
+      `<div class="form-btns"><button type="button" class="btn ghost" id="cancelEdit">취소</button><button type="button" class="btn" id="saveEdit">저장</button></div>` +
+      (R.mine ? `<button type="button" class="btn ghost" id="resetEdit">내 값 지우고 원래 값으로</button>` : "") +
+      `<p class="form-note">직접 잰 값을 넣으면 계산기와 복사에 바로 쓰입니다. 이 휴대폰(브라우저)에만 저장되고 다른 사람에게는 보이지 않습니다.</p>`;
+  }
+  function saveForm() {
+    const base = (types[S.type].rooms || {})[S.room] || {};
+    const v = {}; let bad = false;
+    $("editForm").querySelectorAll("input[data-k]").forEach((inp) => {
+      const raw = inp.value.trim().replace(/,/g, "");
+      inp.parentElement.classList.remove("bad");
+      if (raw === "") return;                               // 빈칸 = 원래 값 사용
+      const n = parseFloat(raw);
+      const mm = S.unit === "cm" ? n * 10 : n;
+      if (!isFinite(n) || mm < 50 || mm > 10000) { inp.parentElement.classList.add("bad"); bad = true; return; }
+      const r = Math.round(mm);
+      if (r !== base[inp.dataset.k]) v[inp.dataset.k] = r;   // 원래 값과 같으면 저장 안 함
+    });
+    if (bad) { toast(`숫자를 확인해 주세요 (${S.unit === "cm" ? "5~1000cm" : "50~10,000mm"})`); return; }
+    const k = keyOf(S.type, S.room);
+    if (Object.keys(v).length) mine[k] = { v, at: new Date().toISOString().slice(0, 10) }; else delete mine[k];
+    toast(saveMine() ? (mine[k] ? "저장했어요 · 이 휴대폰에만 보관" : "원래 값과 같아서 따로 저장하지 않았어요") : "저장 공간이 막혀 있어 새로고침하면 사라져요");
+    S.editing = false; render();
+  }
+
   function renderMeasure() {
-    const T = types[S.type], R = T.rooms[S.room] || {};
+    const T = types[S.type], R = cur();
+    $("mineTag").hidden = !R.mine;
+    $("editForm").hidden = !S.editing; $("viewGrid").hidden = !!S.editing;
+    $("copyBtn").hidden = !!S.editing; $("src").hidden = !!S.editing;
+    $("editBtn").textContent = S.editing ? "닫기" : "수정";
+    if (S.editing) renderForm();
     $("mWhere").textContent = `${T.label || S.type} · ${S.room || ""}`;
     $("planNote").textContent = `${T.label || S.type} · 선택한 공간의 창 표시`;
     $("vW").innerHTML = withUnit(R.w);
@@ -818,12 +917,16 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     $("vBox").innerHTML = R.box ? withUnit(R.box) : "—";
     const lv = R.box ? boxLevel(R.box) : { cls: "b1", text: "박스 정보 없음" };
     const bd = $("boxBadge"); bd.className = "badge " + lv.cls; bd.textContent = lv.text;
-    $("src").textContent = R.src ? "근거 · " + R.src : "";
-    $("sampleBadge").hidden = !T.isSample;
+    $("src").textContent = R.mine ? `근거 · 내가 직접 잰 값 (${R.savedAt} 저장 · 이 휴대폰에만) · 안 고친 칸은 기본 자료` : R.src ? "근거 · " + R.src : "";
+    const sb = $("sampleBadge");
+    sb.textContent = R.mine ? "내가 잰 값 표시 중" : "예시 수치 · 실측 반영 예정";
+    sb.hidden = !(R.mine || T.isSample);
+    $("miniWhere").textContent = `${T.label || S.type} · ${S.room || ""}`;
+    $("miniDims").textContent = `창 ${fmt(R.w)}×${fmt(R.h)}${S.unit}${R.mine ? " · 내 실측" : ""}`;
   }
 
   function renderCalc() {
-    const R = types[S.type].rooms[S.room] || {};
+    const R = cur();
     document.querySelectorAll("#styleSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.style === S.style));
     const out = $("calc");
     if (!R.w) { out.innerHTML = ""; return; }
@@ -876,9 +979,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   }
 
   function render() {
-    renderChips(); renderTabs(); renderPlan(); renderMemo(); renderMeasure(); renderCalc();
-    const tb = $("roomTabs"), on = tb.querySelector('[aria-selected="true"]');
-    if (on) tb.scrollLeft = on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2;
+    renderPicker(); renderPlan(); renderMemo(); renderMeasure(); renderCalc();
     const h = "#" + encodeURIComponent(S.type) + "/" + encodeURIComponent(S.room || "");
     if (location.hash !== h) { try { history.replaceState(null, "", h); } catch (e) { /* file:// 등 */ } }
   }
@@ -902,30 +1003,55 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     return Promise.resolve(fallback());
   }
   $("copyBtn").addEventListener("click", () => {
-    const T = types[S.type], R = T.rooms[S.room] || {};
+    const T = types[S.type], R = cur();
     const u = S.unit;
     const text = `${T.label || S.type} ${S.room} 창문 ${fmt(R.w)}×${fmt(R.h)}${u} / 박스폭 ${R.box ? fmt(R.box) + u : "정보 없음"}` +
-                 (T.isSample ? " (예시 수치)" : "");
+                 (R.wall ? ` / 벽~벽 ${fmt(R.wall)}${u}` : "") + (R.mine ? " (내 실측)" : T.isSample ? " (예시 수치)" : "");
     copyText(text).then((ok) => toast(ok ? "복사했어요: " + text : "복사가 막혀 있어요. 길게 눌러 직접 복사해 주세요."));
   });
 
   /* ---------- 터치 ---------- */
-  $("typeChips").addEventListener("click", (e) => {
+  $("sizeGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-size]"); if (!b) return;
+    const g = b.dataset.size; if (g === groupOf(S.type)) return;
+    // 같은 글자(A·B…)가 있으면 그대로, 없으면 그 평형의 첫 타입
+    const same = g + S.type.slice(2);
+    S.type = types[same] ? same : typeIds.find((t) => groupOf(t) === g);
+    S.editing = false; render();
+  });
+  $("typeGrid").addEventListener("click", (e) => {
     const b = e.target.closest("[data-type]"); if (!b) return;
-    S.type = b.dataset.type; render();
+    S.type = b.dataset.type; S.editing = false; render();
+  });
+  $("roomGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-room]"); if (!b) return;
+    S.room = b.dataset.room; S.editing = false; render();
   });
   document.querySelector(".unit").addEventListener("click", (e) => {
     const b = e.target.closest("[data-unit]"); if (!b) return;
     S.unit = b.dataset.unit; render();
   });
-  $("roomTabs").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-room]"); if (!b) return;
-    S.room = b.dataset.room; render();
-  });
   $("plan").addEventListener("click", (e) => {
     const r = e.target.closest && e.target.closest("[data-room]"); if (!r) return;
-    S.room = r.getAttribute("data-room"); render();
+    S.room = r.getAttribute("data-room"); S.editing = false; render();
   });
+  $("editBtn").addEventListener("click", () => { S.editing = !S.editing; render(); });
+  $("editForm").addEventListener("click", (e) => {
+    const id = e.target.id;
+    if (id === "saveEdit") saveForm();
+    else if (id === "cancelEdit") { S.editing = false; render(); }
+    else if (id === "resetEdit") { delete mine[keyOf(S.type, S.room)]; saveMine(); S.editing = false; render(); toast("원래 값으로 돌렸어요"); }
+  });
+  $("editForm").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); saveForm(); } });
+  $("miniBtn").addEventListener("click", () => $("picker").scrollIntoView({ behavior: "smooth", block: "start" }));
+  $("helpJump").addEventListener("click", () => { $("help").open = true; $("help").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  // 고르기 상자가 화면 밖으로 나가면 위에 얇은 막대 표시
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([en]) => {
+      const show = !en.isIntersecting && en.boundingClientRect.top < 0;
+      $("mini").classList.toggle("show", show); $("mini").setAttribute("aria-hidden", String(!show));
+    }).observe($("picker"));
+  }
   $("styleSeg").addEventListener("click", (e) => {
     const b = e.target.closest("[data-style]"); if (!b) return;
     S.style = b.dataset.style; renderCalc();
