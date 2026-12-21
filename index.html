@@ -22,8 +22,11 @@
    설정값 (여기만 고치면 됩니다)
    ===================================================================== */
 const CONFIG = {
-  // 하단 출처 카드 버튼 주소 (1블럭 시공 사례 글 주소가 나오면 교체)
+  // 위쪽 출처 카드 "시공 사례" 버튼 주소 (1블럭 시공 사례 글 주소가 나오면 교체)
   caseStudyUrl: "https://blog.naver.com/ligadesign1",
+
+  // 위쪽 출처 카드: 업체 이름 · 하는 일 · 전화번호 (번호가 비어 있으면 전화 버튼이 숨겨짐)
+  source: { name: "바움커튼", does: "커튼 · 블라인드", phone: "" },
 
   // 평면도 그림 폴더 (index.html 기준 상대 경로)
   floorplanDir: "assets/floorplans/",
@@ -57,6 +60,7 @@ const CONFIG = {
        w   창문 가로(mm)         h   창문 세로(mm)
        ceil 천장~바닥(mm)        box 커튼박스 폭·깊이(mm)
        wall 방 벽~벽 안목(mm, 선택) — 있으면 계산기가 레일 길이로 씀
+       counter: true — 싱크대 위 창(주방). 커튼 높이를 바닥까지 내리지 않음
        memo 창호 특이사항 목록   win 평면도 위 창 위치 [x1, y1, x2, y2] (그림 픽셀)
        src  값의 근거 (화면에 작게 표시)
    ===================================================================== */
@@ -67,6 +71,18 @@ const FLOOR_DATA = {
       label: "66A", isSample: true,
       plan: "66A.png", planW: 810, planH: 542,
       rooms: {
+        "드레스룸": {
+          w: 850, h: 1200, ceil: 2300,
+          memo: ["커튼박스가 없을 수 있음 — 창틀 안 블라인드·롤스크린이 깔끔", "햇빛에 옷이 바래지 않게 암막 원단을 많이 씀"],
+          win: [696, 81, 744, 100],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
+        "주방": {
+          w: 1210, h: 1000, counter: true,
+          memo: ["싱크대 위 창 — 물·기름이 튀어 천 커튼보다 블라인드·방수 롤스크린 권장", "수전·창 손잡이와 블라인드 줄이 닿지 않는지 확인"],
+          win: [436, 6, 504, 26],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
         "거실": {
           w: 2710, h: 2010, ceil: 2300, box: 180,
           memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
@@ -97,6 +113,12 @@ const FLOOR_DATA = {
       label: "66B", isSample: true,
       plan: "66B.png", planW: 592, planH: 770,
       rooms: {
+        "주방": {
+          w: 1210, h: 1000, counter: true,
+          memo: ["싱크대 위 창 — 물·기름이 튀어 천 커튼보다 블라인드·방수 롤스크린 권장", "수전·창 손잡이와 블라인드 줄이 닿지 않는지 확인"],
+          win: [7, 388, 27, 456],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
         "거실": {
           w: 2710, h: 2010, ceil: 2300, box: 180,
           memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
@@ -127,6 +149,18 @@ const FLOOR_DATA = {
       label: "84A", isSample: true,
       plan: "84A.png", planW: 850, planH: 626,
       rooms: {
+        "드레스룸": {
+          w: 910, h: 1200, ceil: 2300,
+          memo: ["커튼박스가 없을 수 있음 — 창틀 안 블라인드·롤스크린이 깔끔", "햇빛에 옷이 바래지 않게 암막 원단을 많이 씀"],
+          win: [65, 93, 116, 113],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
+        "주방": {
+          w: 1210, h: 1000, counter: true,
+          memo: ["싱크대 위 창 — 물·기름이 튀어 천 커튼보다 블라인드·방수 롤스크린 권장", "수전·창 손잡이와 블라인드 줄이 닿지 않는지 확인"],
+          win: [308, 34, 376, 54],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
         "거실": {
           w: 3310, h: 2010, ceil: 2300, box: 180,
           memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
@@ -163,6 +197,18 @@ const FLOOR_DATA = {
       label: "84B", isSample: true,
       plan: "84B.png", planW: 854, planH: 628,
       rooms: {
+        "드레스룸": {
+          w: 910, h: 1200, ceil: 2300,
+          memo: ["커튼박스가 없을 수 있음 — 창틀 안 블라인드·롤스크린이 깔끔", "햇빛에 옷이 바래지 않게 암막 원단을 많이 씀"],
+          win: [68, 111, 119, 131],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
+        "주방": {
+          w: 1210, h: 1000, counter: true,
+          memo: ["싱크대 위 창 — 물·기름이 튀어 천 커튼보다 블라인드·방수 롤스크린 권장", "수전·창 손잡이와 블라인드 줄이 닿지 않는지 확인"],
+          win: [312, 34, 380, 54],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
         "거실": {
           w: 3310, h: 2010, ceil: 2300, box: 180,
           memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
@@ -199,6 +245,18 @@ const FLOOR_DATA = {
       label: "84C", isSample: true,
       plan: "84C.png", planW: 848, planH: 604,
       rooms: {
+        "드레스룸": {
+          w: 910, h: 1200, ceil: 2300,
+          memo: ["커튼박스가 없을 수 있음 — 창틀 안 블라인드·롤스크린이 깔끔", "햇빛에 옷이 바래지 않게 암막 원단을 많이 씀"],
+          win: [64, 6, 115, 26],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
+        "주방": {
+          w: 1210, h: 1000, counter: true,
+          memo: ["싱크대 위 창 — 물·기름이 튀어 천 커튼보다 블라인드·방수 롤스크린 권장", "수전·창 손잡이와 블라인드 줄이 닿지 않는지 확인"],
+          win: [308, 8, 376, 28],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
         "거실": {
           w: 3280, h: 2010, ceil: 2300, box: 180,
           memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
@@ -229,6 +287,18 @@ const FLOOR_DATA = {
       label: "84D", isSample: true,
       plan: "84D.png", planW: 854, planH: 604,
       rooms: {
+        "드레스룸": {
+          w: 850, h: 1200, ceil: 2300,
+          memo: ["커튼박스가 없을 수 있음 — 창틀 안 블라인드·롤스크린이 깔끔", "햇빛에 옷이 바래지 않게 암막 원단을 많이 씀"],
+          win: [68, 8, 116, 28],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
+        "주방": {
+          w: 1210, h: 1000, counter: true,
+          memo: ["싱크대 위 창 — 물·기름이 튀어 천 커튼보다 블라인드·방수 롤스크린 권장", "수전·창 손잡이와 블라인드 줄이 닿지 않는지 확인"],
+          win: [312, 8, 380, 28],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
         "거실": {
           w: 3350, h: 2010, ceil: 2300, box: 180,
           memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
@@ -319,6 +389,18 @@ const FLOOR_DATA = {
       label: "99A", isSample: true,
       plan: "99A.png", planW: 902, planH: 672,
       rooms: {
+        "드레스룸": {
+          w: 910, h: 1200, ceil: 2300,
+          memo: ["커튼박스가 없을 수 있음 — 창틀 안 블라인드·롤스크린이 깔끔", "햇빛에 옷이 바래지 않게 암막 원단을 많이 씀"],
+          win: [69, 6, 120, 26],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
+        "주방": {
+          w: 1190, h: 1000, counter: true,
+          memo: ["싱크대 위 창 — 물·기름이 튀어 천 커튼보다 블라인드·방수 롤스크린 권장", "수전·창 손잡이와 블라인드 줄이 닿지 않는지 확인"],
+          win: [440, 87, 507, 107],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
         "거실": {
           w: 3560, h: 2010, ceil: 2300, box: 180, wall: 4780,
           memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
@@ -355,6 +437,18 @@ const FLOOR_DATA = {
       label: "99B", isSample: true,
       plan: "99B.png", planW: 906, planH: 672,
       rooms: {
+        "드레스룸": {
+          w: 910, h: 1200, ceil: 2300,
+          memo: ["커튼박스가 없을 수 있음 — 창틀 안 블라인드·롤스크린이 깔끔", "햇빛에 옷이 바래지 않게 암막 원단을 많이 씀"],
+          win: [63, 6, 114, 26],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
+        "주방": {
+          w: 1210, h: 1000, counter: true,
+          memo: ["싱크대 위 창 — 물·기름이 튀어 천 커튼보다 블라인드·방수 롤스크린 권장", "수전·창 손잡이와 블라인드 줄이 닿지 않는지 확인"],
+          win: [434, 87, 502, 107],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 예시 · 커튼박스: 정보 없음"
+        },
         "거실": {
           w: 3630, h: 2010, ceil: 2300, box: 180, wall: 4780,
           memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
@@ -390,7 +484,7 @@ const FLOOR_DATA = {
   }
 };
 // 공간 탭 순서 (자료 없는 공간은 자동 숨김)
-const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파룸"];
+const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파룸", "드레스룸", "주방"];
 </script>
 
 <style>
@@ -429,7 +523,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   .unit{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:0 0 auto}
   .unit button{min-height:44px;min-width:48px;border:0;background:#fff;font-size:14px;font-weight:600;color:var(--ink3);cursor:pointer}
   .unit button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink)}
-  .tabs{display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+  .tabs{position:relative;display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--soft);
        font-size:14.5px;font-weight:600;color:var(--ink2);cursor:pointer}
@@ -493,11 +587,31 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   .hint{font-size:11.5px;color:var(--ink3);margin:8px 0 0}
 
   /* 출처 카드 */
-  .source{margin-top:26px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fcfcfd}
-  .source h3{font-size:13px;margin:0;color:var(--ink2)}
-  .source p{font-size:11.5px;color:var(--ink3);margin:6px 0 0}
-  .source a{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 14px;border-radius:10px;
-            border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:13px;font-weight:600}
+  .source{margin:4px 0 10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfcfd}
+  .source h3{font-size:13.5px;margin:0;color:var(--ink)}
+  .source .does{font-weight:500;color:var(--ink3);font-size:12px;margin-left:2px}
+  .source p{font-size:11px;line-height:1.45;color:var(--ink3);margin:8px 0 0}
+  .src-btns{display:flex;gap:8px;margin-top:8px}
+  .source a{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:10px;
+            border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:700}
+  .source a.call{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+  .source a[hidden]{display:none}
+
+  /* 도움말 */
+  .help{margin:0 0 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .help summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;font-size:14px;font-weight:700;
+                color:var(--accent-ink);list-style:none}
+  .help summary::-webkit-details-marker{display:none}
+  .help summary::before{content:"?";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;
+                        background:var(--accent);color:#fff;font-size:12px}
+  .help summary::after{content:"펼치기";margin-left:auto;font-size:12px;font-weight:500;color:var(--ink3)}
+  .help[open] summary::after{content:"접기"}
+  .help .body{padding:0 12px 12px;font-size:13.5px;color:var(--ink2)}
+  .help h4{font-size:13px;margin:12px 0 4px;color:var(--ink)}
+  .help dl{margin:0}
+  .help dt{font-weight:700;color:var(--ink);margin-top:8px}
+  .help dd{margin:2px 0 0}
+  .help ol{margin:4px 0 0;padding-left:18px}
   .foot{font-size:11px;color:var(--ink3);text-align:center;margin-top:14px}
 
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;
@@ -519,6 +633,17 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
       <button type="button" data-unit="cm">cm</button>
     </div>
   </header>
+
+  <!-- 실측 자료 출처 (상단) -->
+  <aside class="source" aria-label="실측 자료 협조">
+    <h3>실측 자료 협조 · <span id="srcName"></span> <span class="does" id="srcDoes"></span></h3>
+    <div class="src-btns">
+      <a id="callLink" class="call" hidden></a>
+      <a id="caseLink" target="_blank" rel="noopener">1블럭 시공 사례 ↗</a>
+    </div>
+    <p>참고용 평균 실측치이며 세대별 마감 오차(약 ±1~2cm)가 발생할 수 있습니다. 맞춤 제작 전 개별 실측을 권장합니다.
+       입주민 편의를 위해 실측 데이터를 무상 제공한 출처를 표기하며, 타 업체도 공익 정보 제공 시 동일하게 반영합니다.</p>
+  </aside>
 
   <div class="bar">
     <div class="chips" id="typeChips" role="group" aria-label="타입 선택"></div>
@@ -553,6 +678,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   <section class="card" aria-labelledby="cTitle">
     <div class="card-h"><h2 id="cTitle">스타일 계산기</h2><small>참고용</small></div>
     <div class="pad">
+      <details class="help" id="help"><summary>도움말 · 용어와 재는 법</summary><div class="body" id="helpBody"></div></details>
       <div class="seg" id="styleSeg">
         <button type="button" data-style="pinch">나비주름<span>약 2배</span></button>
         <button type="button" data-style="flat">민자주름<span>약 1.5배</span></button>
@@ -562,13 +688,6 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     </div>
   </section>
 
-  <!-- 출처 (작게) -->
-  <aside class="source" aria-label="자료 출처">
-    <h3>실측 자료 협조 · 바움커튼</h3>
-    <a id="caseLink" target="_blank" rel="noopener">1블럭 실제 시공 사례 보기 ↗</a>
-    <p>참고용 평균 실측치이며 세대별 마감 오차(약 ±1~2cm)가 발생할 수 있습니다. 맞춤 제작 전 개별 실측을 권장합니다.</p>
-    <p>입주민 편의를 위해 실측 데이터를 무상 제공한 출처를 표기하며, 타 업체도 공익 정보 제공 시 동일하게 반영합니다.</p>
-  </aside>
   <p class="foot" id="foot"></p>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -694,7 +813,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     $("planNote").textContent = `${T.label || S.type} · 선택한 공간의 창 표시`;
     $("vW").innerHTML = withUnit(R.w);
     $("vH").innerHTML = withUnit(R.h);
-    $("vCeil").textContent = R.ceil ? `천장~바닥 ${plain(R.ceil)}` : "";
+    $("vCeil").textContent = R.counter ? "싱크대 위 창" : R.ceil ? `천장~바닥 ${plain(R.ceil)}` : "";
     $("vWall").textContent = R.wall ? `방 벽~벽 ${plain(R.wall)}` : "";
     $("vBox").innerHTML = R.box ? withUnit(R.box) : "—";
     const lv = R.box ? boxLevel(R.box) : { cls: "b1", text: "박스 정보 없음" };
@@ -710,7 +829,9 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     if (!R.w) { out.innerHTML = ""; return; }
     const side = CONFIG.railSideExtra, gap = CONFIG.floorGap;
     const hasBox = !!R.box;
-    const dropFull = R.ceil ? R.ceil - gap : null;      // 천장(박스) ~ 바닥 - 띄움
+    // 커튼 높이: 싱크대 위 창(counter)은 창 세로 + 위아래 10cm, 나머지는 천장(박스)~바닥 − 띄움
+    const dropFull = R.counter ? (R.h ? R.h + 200 : null) : (R.ceil ? R.ceil - gap : null);
+    const dropNote = R.counter ? `창 세로 + 위아래 ${plain(100)}씩 (싱크대 위라 바닥까지 안 내림)` : `천장(박스)~바닥 − ${plain(gap)}`;
     let rows = [], checks = [];
 
     if (S.style === "pinch" || S.style === "flat") {
@@ -722,11 +843,12 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
       rows = [
         ["레일 길이", `${plain(rail)}<small>${R.wall ? "방 벽~벽 (박스가 벽까지일 때)" : `창 가로 + 양옆 ${plain(side)}씩`}</small>`],
         ["권장 원단 폭", `${plain(fabric)}<small>레일 × ${k}배${two ? ` · 양창이면 한 장 ${plain(fabric / 2)}` : ""}</small>`],
-        ["커튼 높이", dropFull ? `${plain(dropFull)}<small>천장(박스)~바닥 − ${plain(gap)}</small>` : "—"]
+        ["커튼 높이", dropFull ? `${plain(dropFull)}<small>${dropNote}</small>` : "—"]
       ];
       checks = [
-        `밑단은 바닥에서 ${fmt(gap)}~${fmt(gap * 1.5)}${S.unit} 띄우기 (끌림 방지)`,
-        hasBox && R.box < CONFIG.boxThresholds.manualMin ? "박스가 얕아 레일 2줄(겉·속커튼)은 빠듯함 — 한 줄 권장" : "속커튼까지 달 경우 레일 2줄이 박스에 들어가는지 확인",
+        R.counter ? "싱크대·수전에 닿지 않게 짧은 카페 커튼 길이로" : `밑단은 바닥에서 ${fmt(gap)}~${fmt(gap * 1.5)}${S.unit} 띄우기 (끌림 방지)`,
+        !hasBox ? "커튼박스가 없으면 천장이나 창 위 벽에 브라켓으로 레일 설치" :
+        R.box < CONFIG.boxThresholds.manualMin ? "박스가 얕아 레일 2줄(겉·속커튼)은 빠듯함 — 한 줄 권장" : "속커튼까지 달 경우 레일 2줄이 박스에 들어가는지 확인",
         "에어컨 배관·콘센트·창 손잡이에 주름이 걸리지 않는지 확인",
         "세대마다 ±1~2cm 차이 — 주문 전 레일 자리 직접 실측"
       ];
@@ -739,11 +861,11 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
         ["추천 분할", `${n}장<small>한 장 ${plain(max)} 이하 기준</small>`],
         ["한 장 폭", `${plain(each)}<small>창 가로 ÷ ${n}</small>`],
         ["높이 (창틀 설치)", hWin ? `${plain(hWin)}<small>창 세로 + 위아래 ${plain(CONFIG.blindExtraH / 2)}씩</small>` : "—"],
-        ["높이 (박스 안 설치)", dropFull ? `${plain(dropFull)}<small>천장~바닥 − ${plain(gap)}</small>` : "—"]
       ];
+      if (hasBox && R.ceil) rows.push(["높이 (박스 안 설치)", `${plain(R.ceil - gap)}<small>천장~바닥 − ${plain(gap)}</small>`]);
       checks = [
         n > 1 ? "나눈 블라인드 사이 틈(빛 샘) 위치가 창 문틀과 겹치게 맞추기" : "폭이 좁아 한 장으로 충분",
-        "박스 안에 달 때는 박스 안쪽 깊이와 브라켓 크기 확인",
+        hasBox ? "박스 안에 달 때는 박스 안쪽 깊이와 브라켓 크기 확인" : "커튼박스가 없으면 창틀 안쪽 깊이(브라켓이 들어가는지) 확인",
         "창 손잡이·방충망과 블라인드 날개가 닿지 않는지 확인",
         "세대마다 ±1~2cm 차이 — 주문 전 직접 실측"
       ];
@@ -755,6 +877,8 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
 
   function render() {
     renderChips(); renderTabs(); renderPlan(); renderMemo(); renderMeasure(); renderCalc();
+    const tb = $("roomTabs"), on = tb.querySelector('[aria-selected="true"]');
+    if (on) tb.scrollLeft = on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2;
     const h = "#" + encodeURIComponent(S.type) + "/" + encodeURIComponent(S.room || "");
     if (location.hash !== h) { try { history.replaceState(null, "", h); } catch (e) { /* file:// 등 */ } }
   }
@@ -809,6 +933,42 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
 
   /* ---------- 시작 ---------- */
   $("caseLink").href = CONFIG.caseStudyUrl;
+  const SRCI = CONFIG.source || {};
+  $("srcName").textContent = SRCI.name || "";
+  $("srcDoes").textContent = SRCI.does || "";
+  const tel = String(SRCI.phone || "").replace(/[^0-9+]/g, "");
+  if (tel) { const c = $("callLink"); c.href = "tel:" + tel; c.textContent = "전화 " + SRCI.phone; c.hidden = false; }
+
+  // 계산기 도움말
+  const th = CONFIG.boxThresholds, cm = (v) => (v / 10).toLocaleString("ko-KR") + "cm";
+  $("helpBody").innerHTML = `
+    <h4>스타일 고르기</h4>
+    <dl>
+      <dt>나비주름 (약 ${CONFIG.fullness.pinch}배)</dt>
+      <dd>윗단을 2~3겹씩 집어 나비 모양 주름을 잡은 커튼. 풍성하고 단정해서 거실·안방에 많이 씁니다. 원단이 레일 길이의 약 ${CONFIG.fullness.pinch}배 필요합니다.</dd>
+      <dt>민자주름 (약 ${CONFIG.fullness.flat}배)</dt>
+      <dd>주름을 따로 잡지 않고 고리로 다는 커튼. 원단이 덜 들어 가볍고 값이 낮은 편입니다.</dd>
+      <dt>블라인드</dt>
+      <dd>줄로 올리고 내리는 가림막. 폭이 넓으면 무겁고 고장이 잦아 한 장 ${cm(CONFIG.blindMaxPanel)} 이하로 나눠서 추천합니다. 주방·드레스룸처럼 작은 창에 잘 맞습니다.</dd>
+    </dl>
+    <h4>계산 결과 보는 법</h4>
+    <dl>
+      <dt>레일 길이</dt>
+      <dd>창보다 양옆 ${cm(CONFIG.railSideExtra)}씩 길게 잡아야 커튼을 열었을 때 창을 덜 가립니다. 방 벽~벽 실측이 있는 타입(99)은 커튼박스가 벽까지라고 보고 그 길이를 씁니다.</dd>
+      <dt>권장 원단 폭</dt>
+      <dd>레일 길이 × 주름 배수. 좌우 두 장(양창)으로 하면 반씩 나눕니다.</dd>
+      <dt>커튼 높이</dt>
+      <dd>천장(박스 안)에서 바닥까지 잰 뒤 ${cm(CONFIG.floorGap)}쯤 빼서 밑단이 바닥에 끌리지 않게 합니다. 싱크대 위 주방 창은 창 세로에 위아래 10cm씩만 더합니다.</dd>
+      <dt>커튼박스 폭 배지</dt>
+      <dd>${cm(th.motorMin)} 이상이면 겉·속커튼 두 줄에 전동레일도 여유, ${cm(th.manualMin)}~${cm(th.motorMin - 10)}는 수동 두 줄, 그보다 얕으면 한 줄 커튼이나 블라인드가 무난합니다.</dd>
+    </dl>
+    <h4>직접 재는 법 (주문 전 꼭)</h4>
+    <ol>
+      <li>줄자로 창 가로를 위·가운데·아래 세 곳 재고 <b>가장 짧은 값</b>을 적습니다.</li>
+      <li>세로도 왼쪽·가운데·오른쪽 세 곳 재고 가장 짧은 값을 적습니다.</li>
+      <li>커튼은 커튼박스 안쪽 길이(벽~벽)와 박스 안 천장~바닥 높이를 잽니다.</li>
+      <li>에어컨 배관 구멍·콘센트·창 손잡이 위치를 사진으로 남겨 업체에 보여 줍니다.</li>
+    </ol>`;
   $("foot").textContent = `자료 기준일 ${FLOOR_DATA.updated || ""} · 평면도: 분양 안내 세대 평면도`;
   if (!typeIds.length) {
     document.querySelector(".wrap").insertAdjacentHTML("beforeend", "<p>등록된 타입 자료가 없습니다.</p>");
