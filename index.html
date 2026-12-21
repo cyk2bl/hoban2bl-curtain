@@ -30,6 +30,8 @@ const CONFIG = {
 
   // 처음 열 때 단위: "mm" 또는 "cm"
   defaultUnit: "mm",
+  // 처음 열 때 타입
+  defaultType: "84A",
 
   // 커튼박스 폭(깊이) 판별 기준, mm
   //   motorMin 이상 → 이중 커튼 + 전동레일 여유
@@ -54,27 +56,86 @@ const CONFIG = {
    - rooms: 공간 이름 → 치수. 자료가 없는 공간은 지우면 탭에서 자동으로 숨겨집니다.
        w   창문 가로(mm)         h   창문 세로(mm)
        ceil 천장~바닥(mm)        box 커튼박스 폭·깊이(mm)
+       wall 방 벽~벽 안목(mm, 선택) — 있으면 계산기가 레일 길이로 씀
        memo 창호 특이사항 목록   win 평면도 위 창 위치 [x1, y1, x2, y2] (그림 픽셀)
        src  값의 근거 (화면에 작게 표시)
    ===================================================================== */
 const FLOOR_DATA = {
   updated: "2026-12-21",
   types: {
+    "66A": {
+      label: "66A", isSample: true,
+      plan: "66A.png", planW: 810, planH: 542,
+      rooms: {
+        "거실": {
+          w: 2710, h: 2010, ceil: 2300, box: 180,
+          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
+          win: [379, 492, 531, 512],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 99타입 실측(샷시 아래 22cm·위 7cm) 적용 · 박스폭: 예시"
+        },
+        "안방": {
+          w: 1570, h: 1500, ceil: 2300, box: 150,
+          memo: ["평면도상 창이 뒤쪽 발코니(실외기실·대피공간 쪽)로 나 있음", "드레스룸 창은 따로 있음 — 필요하면 블라인드 별도"],
+          win: [592, 430, 680, 450],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실1": {
+          w: 1510, h: 1500, ceil: 2300, box: 130,
+          memo: ["옆 침실과 가변형 벽체로 나뉨 — 터서 한 방으로 쓰면 두 창의 커튼을 맞추기"],
+          win: [63, 492, 148, 512],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실2": {
+          w: 1510, h: 1500, ceil: 2300, box: 130,
+          memo: ["옆 침실과 가변형 벽체로 나뉨 — 터서 한 방으로 쓰면 두 창의 커튼을 맞추기"],
+          win: [221, 492, 306, 512],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        }
+      }
+    },
+    "66B": {
+      label: "66B", isSample: true,
+      plan: "66B.png", planW: 592, planH: 770,
+      rooms: {
+        "거실": {
+          w: 2710, h: 2010, ceil: 2300, box: 180,
+          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
+          win: [172, 720, 324, 740],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 99타입 실측(샷시 아래 22cm·위 7cm) 적용 · 박스폭: 예시"
+        },
+        "안방": {
+          w: 1500, h: 1500, ceil: 2300, box: 150,
+          memo: ["평면도상 창이 뒤쪽 발코니(실외기실·대피공간 쪽)로 나 있음", "드레스룸 창은 따로 있음 — 필요하면 블라인드 별도"],
+          win: [388, 658, 472, 678],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실1": {
+          w: 1500, h: 1500, ceil: 2300, box: 130,
+          memo: ["옆벽 창 · 옆 침실과 가변형 벽체로 나뉨 — 터서 쓰면 두 창의 커튼을 맞추기"],
+          win: [92, 68, 111, 152],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실2": {
+          w: 1500, h: 1500, ceil: 2300, box: 130,
+          memo: ["옆벽 창 · 옆 침실과 가변형 벽체로 나뉨 — 터서 쓰면 두 창의 커튼을 맞추기"],
+          win: [92, 224, 112, 308],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        }
+      }
+    },
     "84A": {
       label: "84A", isSample: true,
       plan: "84A.png", planW: 850, planH: 626,
       rooms: {
         "거실": {
           w: 3310, h: 2010, ceil: 2300, box: 180,
-          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적",
-                 "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
+          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
           win: [277, 573, 463, 597],
           src: "가로: 분양 평면도 그림 환산 · 세로: 99타입 실측(샷시 아래 22cm·위 7cm) 적용 · 박스폭: 예시"
         },
         "안방": {
           w: 1620, h: 1500, ceil: 2300, box: 150,
-          memo: ["평면도상 창이 뒤쪽 발코니(실외기실·대피공간 쪽)로 나 있음",
-                 "드레스룸 창은 따로 있음 — 필요하면 블라인드 별도"],
+          memo: ["평면도상 창이 뒤쪽 발코니(실외기실·대피공간 쪽)로 나 있음", "드레스룸 창은 따로 있음 — 필요하면 블라인드 별도"],
           win: [129, 511, 220, 533],
           src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
         },
@@ -104,15 +165,13 @@ const FLOOR_DATA = {
       rooms: {
         "거실": {
           w: 3310, h: 2010, ceil: 2300, box: 180,
-          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적",
-                 "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
+          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
           win: [282, 578, 468, 602],
           src: "가로: 분양 평면도 그림 환산 · 세로: 99타입 실측(샷시 아래 22cm·위 7cm) 적용 · 박스폭: 예시"
         },
         "안방": {
           w: 1600, h: 1500, ceil: 2300, box: 150,
-          memo: ["평면도상 창이 뒤쪽 발코니(실외기실·대피공간 쪽)로 나 있음",
-                 "드레스룸 창은 따로 있음 — 필요하면 블라인드 별도"],
+          memo: ["평면도상 창이 뒤쪽 발코니(실외기실·대피공간 쪽)로 나 있음", "드레스룸 창은 따로 있음 — 필요하면 블라인드 별도"],
           win: [133, 516, 223, 538],
           src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
         },
@@ -135,11 +194,203 @@ const FLOOR_DATA = {
           src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
         }
       }
+    },
+    "84C": {
+      label: "84C", isSample: true,
+      plan: "84C.png", planW: 848, planH: 604,
+      rooms: {
+        "거실": {
+          w: 3280, h: 2010, ceil: 2300, box: 180,
+          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
+          win: [276, 561, 460, 581],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 99타입 실측(샷시 아래 22cm·위 7cm) 적용 · 박스폭: 예시"
+        },
+        "안방": {
+          w: 1620, h: 1500, ceil: 2300, box: 150,
+          memo: ["평면도상 창이 뒤쪽 발코니(실외기실·대피공간 쪽)로 나 있음", "드레스룸 창은 따로 있음 — 필요하면 블라인드 별도"],
+          win: [128, 490, 219, 512],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실1": {
+          w: 1780, h: 1500, ceil: 2300, box: 130,
+          memo: ["붙박이장 옵션을 넣으면 창 옆 벽 여유가 줄어 커튼이 모이는 자리 확인"],
+          win: [692, 561, 792, 581],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실2": {
+          w: 1570, h: 1500, ceil: 2300, box: 130,
+          memo: ["가변형 벽체 방 — 거실과 터서 쓸 계획이면 커튼 색·주름을 거실과 맞추기"],
+          win: [532, 561, 620, 581],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        }
+      }
+    },
+    "84D": {
+      label: "84D", isSample: true,
+      plan: "84D.png", planW: 854, planH: 604,
+      rooms: {
+        "거실": {
+          w: 3350, h: 2010, ceil: 2300, box: 180,
+          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
+          win: [280, 560, 468, 580],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 99타입 실측(샷시 아래 22cm·위 7cm) 적용 · 박스폭: 예시"
+        },
+        "안방": {
+          w: 1600, h: 1500, ceil: 2300, box: 150,
+          memo: ["평면도상 창이 뒤쪽 발코니(실외기실·대피공간 쪽)로 나 있음", "드레스룸 창은 따로 있음 — 필요하면 블라인드 별도"],
+          win: [133, 490, 223, 512],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실1": {
+          w: 1850, h: 1500, ceil: 2300, box: 130,
+          memo: ["붙박이장 옵션을 넣으면 창 옆 벽 여유가 줄어 커튼이 모이는 자리 확인"],
+          win: [696, 560, 800, 580],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실2": {
+          w: 1640, h: 1500, ceil: 2300, box: 130,
+          memo: ["가변형 벽체 방 — 거실과 터서 쓸 계획이면 커튼 색·주름을 거실과 맞추기"],
+          win: [536, 560, 628, 580],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        }
+      }
+    },
+    "84E": {
+      label: "84E", isSample: true,
+      plan: "84E.png", planW: 854, planH: 616,
+      rooms: {
+        "거실": {
+          w: 3310, h: 2010, ceil: 2300, box: 180,
+          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
+          win: [282, 575, 468, 595],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 99타입 실측(샷시 아래 22cm·위 7cm) 적용 · 박스폭: 예시"
+        },
+        "안방": {
+          w: 1640, h: 1500, ceil: 2300, box: 150,
+          memo: ["평면도상 바깥 옆벽에 창이 있음 (표시한 창)", "뒤쪽 발코니(실외기실·대피공간) 쪽 창도 따로 있음 — 커튼을 두 곳에 할지 확인"],
+          win: [7, 356, 27, 448],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실1": {
+          w: 1820, h: 1500, ceil: 2300, box: 130,
+          memo: ["붙박이장 옵션을 넣으면 창 옆 벽 여유가 줄어 커튼이 모이는 자리 확인"],
+          win: [699, 575, 801, 595],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실2": {
+          w: 1600, h: 1500, ceil: 2300, box: 130,
+          memo: ["가변형 벽체 방 — 거실과 터서 쓸 계획이면 커튼 색·주름을 거실과 맞추기"],
+          win: [538, 575, 628, 595],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        }
+      }
+    },
+    "84F": {
+      label: "84F", isSample: true,
+      plan: "84F.png", planW: 850, planH: 620,
+      rooms: {
+        "거실": {
+          w: 3350, h: 2010, ceil: 2300, box: 180,
+          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
+          win: [280, 576, 468, 596],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 99타입 실측(샷시 아래 22cm·위 7cm) 적용 · 박스폭: 예시"
+        },
+        "안방": {
+          w: 1640, h: 1500, ceil: 2300, box: 150,
+          memo: ["평면도상 바깥 옆벽에 창이 있음 (표시한 창)", "뒤쪽 발코니(실외기실·대피공간) 쪽 창도 따로 있음 — 커튼을 두 곳에 할지 확인"],
+          win: [7, 360, 27, 452],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실1": {
+          w: 1780, h: 1500, ceil: 2300, box: 130,
+          memo: ["붙박이장 옵션을 넣으면 창 옆 벽 여유가 줄어 커튼이 모이는 자리 확인"],
+          win: [700, 576, 800, 596],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실2": {
+          w: 1640, h: 1500, ceil: 2300, box: 130,
+          memo: ["가변형 벽체 방 — 거실과 터서 쓸 계획이면 커튼 색·주름을 거실과 맞추기"],
+          win: [536, 576, 628, 596],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        }
+      }
+    },
+    "99A": {
+      label: "99A", isSample: true,
+      plan: "99A.png", planW: 902, planH: 672,
+      rooms: {
+        "거실": {
+          w: 3560, h: 2010, ceil: 2300, box: 180, wall: 4780,
+          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
+          win: [292, 631, 492, 651],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 입주예정자 실측(샷시 아래 22cm·위 7cm, 천장 2,300) · 박스폭: 예시 · 벽~벽: 입주예정자 실측"
+        },
+        "안방": {
+          w: 1780, h: 1500, ceil: 2300, box: 150, wall: 3800,
+          memo: ["평면도상 창이 뒤쪽 발코니(실외기실·대피공간 쪽)로 나 있음", "드레스룸 창은 따로 있음 — 필요하면 블라인드 별도"],
+          win: [132, 559, 232, 579],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시 · 벽~벽: 입주예정자 실측"
+        },
+        "침실1": {
+          w: 1850, h: 1500, ceil: 2300, box: 130, wall: 3030,
+          memo: ["붙박이장 옵션을 넣으면 창 옆 벽 여유가 줄어 커튼이 모이는 자리 확인"],
+          win: [740, 631, 844, 651],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시 · 벽~벽: 입주예정자 실측"
+        },
+        "침실2": {
+          w: 1780, h: 1500, ceil: 2300, box: 130, wall: 3020,
+          memo: ["가변형 벽체 방 — 거실과 터서 쓸 계획이면 커튼 색·주름을 거실과 맞추기"],
+          win: [568, 631, 668, 651],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시 · 벽~벽: 입주예정자 실측"
+        },
+        "침실3": {
+          w: 1210, h: 1200, ceil: 2300, box: 110, wall: 2660,
+          memo: ["뒤쪽 방 작은 창 — 단일 커튼이나 블라인드가 깔끔"],
+          win: [192, 6, 260, 26],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시 · 벽~벽: 입주예정자 실측"
+        }
+      }
+    },
+    "99B": {
+      label: "99B", isSample: true,
+      plan: "99B.png", planW: 906, planH: 672,
+      rooms: {
+        "거실": {
+          w: 3630, h: 2010, ceil: 2300, box: 180, wall: 4780,
+          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적", "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
+          win: [284, 631, 488, 651],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 입주예정자 실측(샷시 아래 22cm·위 7cm, 천장 2,300) · 박스폭: 예시 · 벽~벽: 입주예정자 실측 (99A 값 적용)"
+        },
+        "안방": {
+          w: 1850, h: 1500, ceil: 2300, box: 150, wall: 3800,
+          memo: ["평면도상 창이 뒤쪽 발코니(실외기실·대피공간 쪽)로 나 있음", "드레스룸 창은 따로 있음 — 필요하면 블라인드 별도"],
+          win: [124, 559, 228, 580],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시 · 벽~벽: 입주예정자 실측 (99A 값 적용)"
+        },
+        "침실1": {
+          w: 1780, h: 1500, ceil: 2300, box: 130, wall: 3030,
+          memo: ["붙박이장 옵션을 넣으면 창 옆 벽 여유가 줄어 커튼이 모이는 자리 확인"],
+          win: [736, 631, 836, 651],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시 · 벽~벽: 입주예정자 실측 (99A 값 적용)"
+        },
+        "침실2": {
+          w: 1850, h: 1500, ceil: 2300, box: 130, wall: 3020,
+          memo: ["가변형 벽체 방 — 거실과 터서 쓸 계획이면 커튼 색·주름을 거실과 맞추기"],
+          win: [560, 631, 664, 651],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시 · 벽~벽: 입주예정자 실측 (99A 값 적용)"
+        },
+        "침실3": {
+          w: 1210, h: 1200, ceil: 2300, box: 110, wall: 2660,
+          memo: ["뒤쪽 방 작은 창 — 단일 커튼이나 블라인드가 깔끔"],
+          win: [188, 6, 256, 26],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시 · 벽~벽: 입주예정자 실측 (99A 값 적용)"
+        }
+      }
     }
   }
 };
 // 공간 탭 순서 (자료 없는 공간은 자동 숨김)
-const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "알파룸"];
+const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파룸"];
 </script>
 
 <style>
@@ -170,7 +421,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "알파룸"];
   .bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);
        margin:0 -16px;padding:8px 16px 8px;border-bottom:1px solid var(--line)}
   .row{display:flex;align-items:center;gap:10px}
-  .chips{display:flex;gap:8px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px 0}
+  .chips{position:relative;display:flex;gap:8px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px 0}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto;min-height:44px;min-width:64px;padding:0 16px;border-radius:12px;border:1px solid var(--line);
         background:#fff;font-weight:600;font-size:15px;cursor:pointer}
@@ -257,20 +508,20 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "알파룸"];
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <p class="kicker">용곡호반 2블럭 · 일봉공원 호반써밋 센트럴파크</p>
-    <h1>커튼·창문 실측 치수 조회기</h1>
-    <span class="sample" id="sampleBadge" hidden>예시 수치 · 실측 반영 예정</span>
+  <header class="row" style="align-items:flex-start">
+    <div style="flex:1;min-width:0">
+      <p class="kicker">용곡호반 2블럭 · 일봉공원 호반써밋 센트럴파크</p>
+      <h1>커튼·창문 실측 치수 조회기</h1>
+      <span class="sample" id="sampleBadge" hidden>예시 수치 · 실측 반영 예정</span>
+    </div>
+    <div class="unit" role="group" aria-label="단위" style="margin-top:4px">
+      <button type="button" data-unit="mm">mm</button>
+      <button type="button" data-unit="cm">cm</button>
+    </div>
   </header>
 
   <div class="bar">
-    <div class="row">
-      <div class="chips" id="typeChips" role="group" aria-label="타입 선택"></div>
-      <div class="unit" role="group" aria-label="단위">
-        <button type="button" data-unit="mm">mm</button>
-        <button type="button" data-unit="cm">cm</button>
-      </div>
-    </div>
+    <div class="chips" id="typeChips" role="group" aria-label="타입 선택"></div>
     <div class="tabs" id="roomTabs" role="tablist" aria-label="공간"></div>
   </div>
 
@@ -286,7 +537,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "알파룸"];
     <div class="card-h"><h2 id="mTitle">핵심 실측</h2><small id="mWhere"></small></div>
     <div class="pad">
       <div class="grid">
-        <div class="m"><div class="k">창문 가로</div><div class="v num" id="vW"></div></div>
+        <div class="m"><div class="k">창문 가로</div><div class="v num" id="vW"></div><div class="s num" id="vWall"></div></div>
         <div class="m"><div class="k">창문 세로</div><div class="v num" id="vH"></div><div class="s num" id="vCeil"></div></div>
         <div class="m wide">
           <div><div class="k">커튼박스 폭(깊이)</div><div class="v num" id="vBox"></div></div>
@@ -330,7 +581,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "알파룸"];
   const typeIds = Object.keys(types);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const S = { type: typeIds[0], room: null, unit: CONFIG.defaultUnit === "cm" ? "cm" : "mm", style: "pinch" };
+  const S = { type: types[CONFIG.defaultType] ? CONFIG.defaultType : typeIds[0], room: null, unit: CONFIG.defaultUnit === "cm" ? "cm" : "mm", style: "pinch" };
 
   // 주소 뒤 #84A/거실 로 바로 열기 (카톡 공유용)
   try {
@@ -366,6 +617,9 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "알파룸"];
   function renderChips() {
     $("typeChips").innerHTML = typeIds.map((t) =>
       `<button type="button" class="chip" data-type="${esc(t)}" aria-pressed="${t === S.type}">${esc(types[t].label || t)}</button>`).join("");
+    // 고른 타입이 화면 밖이면 가로로 보이게 (페이지 세로 위치는 그대로)
+    const on = $("typeChips").querySelector('[aria-pressed="true"]');
+    if (on) { const c = $("typeChips"); c.scrollLeft = on.offsetLeft - (c.clientWidth - on.offsetWidth) / 2; }
     document.querySelectorAll(".unit button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.unit === S.unit));
   }
 
@@ -441,6 +695,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "알파룸"];
     $("vW").innerHTML = withUnit(R.w);
     $("vH").innerHTML = withUnit(R.h);
     $("vCeil").textContent = R.ceil ? `천장~바닥 ${plain(R.ceil)}` : "";
+    $("vWall").textContent = R.wall ? `방 벽~벽 ${plain(R.wall)}` : "";
     $("vBox").innerHTML = R.box ? withUnit(R.box) : "—";
     const lv = R.box ? boxLevel(R.box) : { cls: "b1", text: "박스 정보 없음" };
     const bd = $("boxBadge"); bd.className = "badge " + lv.cls; bd.textContent = lv.text;
@@ -460,11 +715,12 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "알파룸"];
 
     if (S.style === "pinch" || S.style === "flat") {
       const k = S.style === "pinch" ? CONFIG.fullness.pinch : CONFIG.fullness.flat;
-      const rail = R.w + side * 2;
+      // 벽~벽 실측이 있으면 커튼박스가 벽에서 벽까지라고 보고 그 길이를 레일로 씀
+      const rail = R.wall ? R.wall : R.w + side * 2;
       const fabric = rail * k;
-      const two = R.w >= 2400;
+      const two = rail >= 2400;
       rows = [
-        ["레일 길이", `${plain(rail)}<small>창 가로 + 양옆 ${plain(side)}씩</small>`],
+        ["레일 길이", `${plain(rail)}<small>${R.wall ? "방 벽~벽 (박스가 벽까지일 때)" : `창 가로 + 양옆 ${plain(side)}씩`}</small>`],
         ["권장 원단 폭", `${plain(fabric)}<small>레일 × ${k}배${two ? ` · 양창이면 한 장 ${plain(fabric / 2)}` : ""}</small>`],
         ["커튼 높이", dropFull ? `${plain(dropFull)}<small>천장(박스)~바닥 − ${plain(gap)}</small>` : "—"]
       ];
