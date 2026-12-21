@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>커튼·창문 실측 치수 조회기 · 용곡호반 2블럭</title>
+<meta name="description" content="용곡호반 2블럭(일봉공원 호반써밋 센트럴파크 2BL) 타입별 창문 가로·세로, 커튼박스 폭과 커튼 원단 계산을 한 화면에서 봅니다.">
+<!-- 카카오톡·오픈채팅 미리보기: og:image 와 og:url 은 GitHub Pages 주소(절대 주소)여야 그림이 뜹니다. 저장소 이름이 다르면 두 줄을 고치세요. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="용곡호반 2블럭 입주민 도구">
+<meta property="og:title" content="커튼·창문 실측 치수 조회기 · 용곡호반 2블럭">
+<meta property="og:description" content="타입·공간별 창문 가로·세로, 커튼박스 폭, 커튼 원단 폭을 바로 확인하세요. 참고용 평균 실측치입니다.">
+<meta property="og:image" content="https://cyk2bl.github.io/hoban2bl-curtain/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://cyk2bl.github.io/hoban2bl-curtain/">
+<meta name="twitter:card" content="summary_large_image">
+
+<script>
+/* =====================================================================
+   설정값 (여기만 고치면 됩니다)
+   ===================================================================== */
+const CONFIG = {
+  // 하단 출처 카드 버튼 주소 (1블럭 시공 사례 글 주소가 나오면 교체)
+  caseStudyUrl: "https://blog.naver.com/ligadesign1",
+
+  // 평면도 그림 폴더 (index.html 기준 상대 경로)
+  floorplanDir: "assets/floorplans/",
+
+  // 처음 열 때 단위: "mm" 또는 "cm"
+  defaultUnit: "mm",
+
+  // 커튼박스 폭(깊이) 판별 기준, mm
+  //   motorMin 이상 → 이중 커튼 + 전동레일 여유
+  //   manualMin 이상 → 수동 이중 커튼 권장
+  //   그 미만        → 단일 커튼/블라인드 권장
+  boxThresholds: { motorMin: 150, manualMin: 120 },
+
+  // 계산기
+  fullness: { pinch: 2.0, flat: 1.5 },  // 나비주름 약 2배, 민자주름 약 1.5배
+  railSideExtra: 100,                   // 레일을 창 양옆으로 각각 더 내는 길이(mm)
+  floorGap: 10,                         // 커튼 밑단을 바닥에서 띄우는 높이(mm)
+  blindMaxPanel: 1800,                  // 블라인드 한 장 권장 최대 폭(mm), 넘으면 나눠서 추천
+  blindExtraH: 100                      // 블라인드 창틀 설치 시 위아래 여유 합계(mm)
+};
+
+/* =====================================================================
+   타입별 치수 자료
+   - isSample: true  → 화면 위에 "예시 수치 · 실측 반영 예정" 배지가 뜹니다.
+                       실측값으로 바꾼 뒤 false 로 고치면 배지가 사라집니다.
+   - plan: 평면도 파일 이름 (CONFIG.floorplanDir 안). 파일이 없으면 안내 상자가 대신 보입니다.
+   - planW/planH: 평면도 그림의 픽셀 크기 (창 위치 표시용)
+   - rooms: 공간 이름 → 치수. 자료가 없는 공간은 지우면 탭에서 자동으로 숨겨집니다.
+       w   창문 가로(mm)         h   창문 세로(mm)
+       ceil 천장~바닥(mm)        box 커튼박스 폭·깊이(mm)
+       memo 창호 특이사항 목록   win 평면도 위 창 위치 [x1, y1, x2, y2] (그림 픽셀)
+       src  값의 근거 (화면에 작게 표시)
+   ===================================================================== */
+const FLOOR_DATA = {
+  updated: "2026-12-21",
+  types: {
+    "84A": {
+      label: "84A", isSample: true,
+      plan: "84A.png", planW: 850, planH: 626,
+      rooms: {
+        "거실": {
+          w: 3310, h: 2010, ceil: 2300, box: 180,
+          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적",
+                 "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
+          win: [277, 573, 463, 597],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 99타입 실측(샷시 아래 22cm·위 7cm) 적용 · 박스폭: 예시"
+        },
+        "안방": {
+          w: 1620, h: 1500, ceil: 2300, box: 150,
+          memo: ["평면도상 창이 뒤쪽 발코니(실외기실·대피공간 쪽)로 나 있음",
+                 "드레스룸 창은 따로 있음 — 필요하면 블라인드 별도"],
+          win: [129, 511, 220, 533],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실1": {
+          w: 1800, h: 1500, ceil: 2300, box: 130,
+          memo: ["붙박이장 옵션을 넣으면 창 옆 벽 여유가 줄어 커튼이 모이는 자리 확인"],
+          win: [695, 573, 796, 597],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실2": {
+          w: 1600, h: 1500, ceil: 2300, box: 130,
+          memo: ["가변형 벽체 방 — 거실과 터서 쓸 계획이면 커튼 색·주름을 거실과 맞추기"],
+          win: [534, 573, 624, 597],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "알파룸": {
+          w: 1210, h: 1200, ceil: 2300, box: 110,
+          memo: ["뒤쪽 다목적실 작은 창 — 단일 커튼이나 블라인드가 깔끔"],
+          win: [486, 6, 554, 30],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        }
+      }
+    },
+    "84B": {
+      label: "84B", isSample: true,
+      plan: "84B.png", planW: 854, planH: 628,
+      rooms: {
+        "거실": {
+          w: 3310, h: 2010, ceil: 2300, box: 180,
+          memo: ["폭이 넓은 앞쪽 창 — 커튼을 좌우 2장으로 나누는 양창 구성이 일반적",
+                 "벽걸이 에어컨 배관 구멍이 창 옆에 오면 커튼 주름이 걸릴 수 있어 위치 확인"],
+          win: [282, 578, 468, 602],
+          src: "가로: 분양 평면도 그림 환산 · 세로: 99타입 실측(샷시 아래 22cm·위 7cm) 적용 · 박스폭: 예시"
+        },
+        "안방": {
+          w: 1600, h: 1500, ceil: 2300, box: 150,
+          memo: ["평면도상 창이 뒤쪽 발코니(실외기실·대피공간 쪽)로 나 있음",
+                 "드레스룸 창은 따로 있음 — 필요하면 블라인드 별도"],
+          win: [133, 516, 223, 538],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실1": {
+          w: 1820, h: 1500, ceil: 2300, box: 130,
+          memo: ["붙박이장 옵션을 넣으면 창 옆 벽 여유가 줄어 커튼이 모이는 자리 확인"],
+          win: [699, 578, 801, 602],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "침실2": {
+          w: 1600, h: 1500, ceil: 2300, box: 130,
+          memo: ["가변형 벽체 방 — 거실과 터서 쓸 계획이면 커튼 색·주름을 거실과 맞추기"],
+          win: [539, 578, 629, 602],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        },
+        "알파룸": {
+          w: 1210, h: 1200, ceil: 2300, box: 110,
+          memo: ["뒤쪽 다목적실 작은 창 — 단일 커튼이나 블라인드가 깔끔"],
+          win: [526, 6, 594, 30],
+          src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시"
+        }
+      }
+    }
+  }
+};
+// 공간 탭 순서 (자료 없는 공간은 자동 숨김)
+const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "알파룸"];
+</script>
+
+<style>
+  :root{
+    --ink:#1c2635; --ink2:#4a5566; --ink3:#8590a0;
+    --line:#e4e8ee; --soft:#f4f6f9;
+    --accent:#2c6e8f; --accent-soft:#e8f1f6; --accent-ink:#1d5370;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff;color:var(--ink)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo",-apple-system,BlinkMacSystemFont,"Malgun Gothic","Noto Sans KR",sans-serif;
+       font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%;word-break:keep-all}
+  button{font:inherit;color:inherit}
+  .wrap{max-width:480px;margin:0 auto;padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+  .num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+  /* 머리 */
+  header{padding:18px 0 6px}
+  .kicker{font-size:12.5px;color:var(--ink3);margin:0}
+  h1{font-size:20px;line-height:1.3;margin:2px 0 0;letter-spacing:-.02em}
+  .sample{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 9px;border-radius:99px;
+          background:var(--soft);color:var(--ink2);font-size:12px;border:1px solid var(--line)}
+  .sample::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+  .sample[hidden]{display:none}
+
+  /* 타입 칩 + 단위 */
+  .bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);
+       margin:0 -16px;padding:8px 16px 8px;border-bottom:1px solid var(--line)}
+  .row{display:flex;align-items:center;gap:10px}
+  .chips{display:flex;gap:8px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px 0}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;min-height:44px;min-width:64px;padding:0 16px;border-radius:12px;border:1px solid var(--line);
+        background:#fff;font-weight:600;font-size:15px;cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .unit{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:0 0 auto}
+  .unit button{min-height:44px;min-width:48px;border:0;background:#fff;font-size:14px;font-weight:600;color:var(--ink3);cursor:pointer}
+  .unit button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink)}
+  .tabs{display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--soft);
+       font-size:14.5px;font-weight:600;color:var(--ink2);cursor:pointer}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+
+  /* 카드 */
+  .card{border:1px solid var(--line);border-radius:var(--r);margin-top:14px;overflow:hidden;background:#fff}
+  .card-h{display:flex;align-items:baseline;justify-content:space-between;padding:12px 14px 0}
+  .card-h h2{font-size:15px;margin:0}
+  .card-h small{color:var(--ink3);font-size:12px}
+  .pad{padding:12px 14px 14px}
+
+  /* 평면도 */
+  .plan{position:relative;margin:10px 14px 0;background:#fbfbfc;border-radius:10px;overflow:hidden}
+  .plan img{display:block;width:100%;height:auto}
+  .plan svg.overlay{position:absolute;inset:0;width:100%;height:100%}
+  .plan .hit{fill:transparent;stroke:var(--accent);stroke-opacity:.35;stroke-width:3;cursor:pointer}
+  .plan .hit.on{fill:rgba(44,110,143,.22);stroke:var(--accent);stroke-opacity:1;stroke-width:5}
+  .plan .tag{font-size:20px;font-weight:700;fill:#fff}
+  .plan .tagbg{fill:var(--accent)}
+  .noplan{display:block;width:100%;height:auto}
+  .memo{margin:12px 14px 14px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:13.5px;color:var(--ink2)}
+  .memo b{display:block;font-size:12px;color:var(--ink3);font-weight:600;margin-bottom:2px}
+  .memo ul{margin:0;padding-left:18px}
+  .memo li+li{margin-top:2px}
+
+  /* 실측 */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .m{border-radius:12px;background:var(--soft);padding:10px 12px}
+  .m .k{font-size:12.5px;color:var(--ink3);font-weight:600}
+  .m .v{font-size:32px;font-weight:750;line-height:1.15;margin-top:2px}
+  .m .v small{font-size:14px;font-weight:600;color:var(--ink3);margin-left:3px}
+  .m .s{font-size:12px;color:var(--ink3);margin-top:2px}
+  .m.wide{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .badge{display:inline-block;padding:6px 10px;border-radius:9px;font-size:13px;font-weight:700;line-height:1.3}
+  .b3{background:var(--accent);color:#fff}
+  .b2{background:var(--accent-soft);color:var(--accent-ink);border:1px solid #c9dde8}
+  .b1{background:#fff;color:var(--ink2);border:1px solid var(--line)}
+  .src{font-size:11.5px;color:var(--ink3);margin:10px 0 0}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;
+       border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--ink)}
+  .btn:active{transform:translateY(1px)}
+
+  /* 계산기 */
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .seg button{min-height:52px;border-radius:11px;border:1px solid var(--line);background:#fff;cursor:pointer;
+              font-weight:700;font-size:14.5px;line-height:1.2;padding:4px}
+  .seg button span{display:block;font-size:11.5px;font-weight:500;color:var(--ink3);margin-top:2px}
+  .seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+  .seg button[aria-pressed="true"] span{color:var(--accent-ink)}
+  .res{margin-top:12px}
+  .res dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline}
+  .res dt{font-size:13px;color:var(--ink3)}
+  .res dd{margin:0;text-align:right;font-weight:700;font-size:16px}
+  .res dd small{font-weight:500;color:var(--ink3);font-size:12px;display:block}
+  .check{list-style:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:13.5px;color:var(--ink2)}
+  .check li{position:relative;padding-left:22px}
+  .check li+li{margin-top:5px}
+  .check li::before{content:"";position:absolute;left:2px;top:4px;width:12px;height:12px;border:1.5px solid var(--ink3);border-radius:3px}
+  .hint{font-size:11.5px;color:var(--ink3);margin:8px 0 0}
+
+  /* 출처 카드 */
+  .source{margin-top:26px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fcfcfd}
+  .source h3{font-size:13px;margin:0;color:var(--ink2)}
+  .source p{font-size:11.5px;color:var(--ink3);margin:6px 0 0}
+  .source a{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 14px;border-radius:10px;
+            border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:13px;font-weight:600}
+  .foot{font-size:11px;color:var(--ink3);text-align:center;margin-top:14px}
+
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;
+         background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;transition:.2s;pointer-events:none;
+         max-width:calc(100% - 32px)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">용곡호반 2블럭 · 일봉공원 호반써밋 센트럴파크</p>
+    <h1>커튼·창문 실측 치수 조회기</h1>
+    <span class="sample" id="sampleBadge" hidden>예시 수치 · 실측 반영 예정</span>
+  </header>
+
+  <div class="bar">
+    <div class="row">
+      <div class="chips" id="typeChips" role="group" aria-label="타입 선택"></div>
+      <div class="unit" role="group" aria-label="단위">
+        <button type="button" data-unit="mm">mm</button>
+        <button type="button" data-unit="cm">cm</button>
+      </div>
+    </div>
+    <div class="tabs" id="roomTabs" role="tablist" aria-label="공간"></div>
+  </div>
+
+  <!-- 평면도 -->
+  <section class="card" aria-labelledby="planTitle">
+    <div class="card-h"><h2 id="planTitle">평면도</h2><small id="planNote"></small></div>
+    <div class="plan" id="plan"></div>
+    <div class="memo" id="memo"></div>
+  </section>
+
+  <!-- 실측 -->
+  <section class="card" aria-labelledby="mTitle">
+    <div class="card-h"><h2 id="mTitle">핵심 실측</h2><small id="mWhere"></small></div>
+    <div class="pad">
+      <div class="grid">
+        <div class="m"><div class="k">창문 가로</div><div class="v num" id="vW"></div></div>
+        <div class="m"><div class="k">창문 세로</div><div class="v num" id="vH"></div><div class="s num" id="vCeil"></div></div>
+        <div class="m wide">
+          <div><div class="k">커튼박스 폭(깊이)</div><div class="v num" id="vBox"></div></div>
+          <span class="badge" id="boxBadge"></span>
+        </div>
+      </div>
+      <p class="src" id="src"></p>
+      <button type="button" class="btn" id="copyBtn">치수 한 줄 복사</button>
+    </div>
+  </section>
+
+  <!-- 계산기 -->
+  <section class="card" aria-labelledby="cTitle">
+    <div class="card-h"><h2 id="cTitle">스타일 계산기</h2><small>참고용</small></div>
+    <div class="pad">
+      <div class="seg" id="styleSeg">
+        <button type="button" data-style="pinch">나비주름<span>약 2배</span></button>
+        <button type="button" data-style="flat">민자주름<span>약 1.5배</span></button>
+        <button type="button" data-style="blind">블라인드<span>분할 추천</span></button>
+      </div>
+      <div class="res" id="calc"></div>
+    </div>
+  </section>
+
+  <!-- 출처 (작게) -->
+  <aside class="source" aria-label="자료 출처">
+    <h3>실측 자료 협조 · 바움커튼</h3>
+    <a id="caseLink" target="_blank" rel="noopener">1블럭 실제 시공 사례 보기 ↗</a>
+    <p>참고용 평균 실측치이며 세대별 마감 오차(약 ±1~2cm)가 발생할 수 있습니다. 맞춤 제작 전 개별 실측을 권장합니다.</p>
+    <p>입주민 편의를 위해 실측 데이터를 무상 제공한 출처를 표기하며, 타 업체도 공익 정보 제공 시 동일하게 반영합니다.</p>
+  </aside>
+  <p class="foot" id="foot"></p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const types = FLOOR_DATA.types || {};
+  const typeIds = Object.keys(types);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const S = { type: typeIds[0], room: null, unit: CONFIG.defaultUnit === "cm" ? "cm" : "mm", style: "pinch" };
+
+  // 주소 뒤 #84A/거실 로 바로 열기 (카톡 공유용)
+  try {
+    const [t, r] = decodeURIComponent(location.hash.slice(1)).split("/");
+    if (types[t]) S.type = t;
+    if (r) S.room = r;
+  } catch (e) { /* 무시 */ }
+
+  const roomsOf = (t) => {
+    const rs = (types[t] && types[t].rooms) || {};
+    const order = ROOM_ORDER.filter((k) => rs[k]);
+    Object.keys(rs).forEach((k) => { if (!order.includes(k)) order.push(k); });
+    return order.filter((k) => rs[k] && rs[k].w);
+  };
+
+  // 숫자 표시
+  const fmt = (mm) => {
+    if (mm == null || isNaN(mm)) return "—";
+    if (S.unit === "cm") { const v = Math.round(mm / 10 * 10) / 10; return v.toLocaleString("ko-KR", { maximumFractionDigits: 1 }); }
+    return Math.round(mm).toLocaleString("ko-KR");
+  };
+  const withUnit = (mm) => `${fmt(mm)}<small>${S.unit}</small>`;
+  const plain = (mm) => `${fmt(mm)}${S.unit}`;
+
+  function boxLevel(box) {
+    const t = CONFIG.boxThresholds;
+    if (box >= t.motorMin) return { cls: "b3", text: "이중 커튼 + 전동레일 여유" };
+    if (box >= t.manualMin) return { cls: "b2", text: "수동 이중 커튼 권장" };
+    return { cls: "b1", text: "단일 커튼/블라인드 권장" };
+  }
+
+  /* ---------- 그리기 ---------- */
+  function renderChips() {
+    $("typeChips").innerHTML = typeIds.map((t) =>
+      `<button type="button" class="chip" data-type="${esc(t)}" aria-pressed="${t === S.type}">${esc(types[t].label || t)}</button>`).join("");
+    document.querySelectorAll(".unit button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.unit === S.unit));
+  }
+
+  function renderTabs() {
+    const rs = roomsOf(S.type);
+    if (!rs.includes(S.room)) S.room = rs[0] || null;
+    $("roomTabs").innerHTML = rs.map((r) =>
+      `<button type="button" class="tab" role="tab" data-room="${esc(r)}" aria-selected="${r === S.room}">${esc(r)}</button>`).join("");
+  }
+
+  function placeholderSVG(file) {
+    return `<svg class="noplan" viewBox="0 0 360 220" role="img" aria-label="평면도 준비 중">
+      <rect x="1" y="1" width="358" height="218" rx="10" fill="#f7f8fa" stroke="#d9dee6" stroke-dasharray="6 5"/>
+      <g fill="none" stroke="#c3cad5" stroke-width="3">
+        <path d="M110 60h140v100H110z"/><path d="M180 60v45M180 125v35M110 110h35"/>
+        <path d="M130 160h50" stroke="#2c6e8f" stroke-width="5"/>
+      </g>
+      <text x="180" y="190" text-anchor="middle" font-size="13" fill="#4a5566" font-weight="600">평면도 그림 준비 중</text>
+      <text x="180" y="207" text-anchor="middle" font-size="10.5" fill="#8590a0">${esc(file)}</text>
+    </svg>`;
+  }
+
+  const missing = new Set();   // 못 불러온 평면도 파일 (다시 요청하지 않음)
+  function renderPlan() {
+    const T = types[S.type];
+    const box = $("plan");
+    const file = CONFIG.floorplanDir + (T.plan || "");
+    const showFallback = () => { missing.add(file); box.innerHTML = placeholderSVG(file); };
+    if (!T.plan || missing.has(file)) { showFallback(); return; }
+
+    const W = T.planW, H = T.planH;
+    const rs = roomsOf(S.type);
+    let marks = "";
+    if (W && H) {
+      marks = rs.filter((r) => Array.isArray(T.rooms[r].win)).map((r) => {
+        const [x1, y1, x2, y2] = T.rooms[r].win;
+        const on = r === S.room;
+        let tag = "";
+        if (on) {
+          const tw = r.length * 20 + 18, tx = Math.min(Math.max((x1 + x2) / 2 - tw / 2, 4), W - tw - 4);
+          const ty = y1 > H / 2 ? y1 - 40 : y2 + 8;
+          tag = `<rect class="tagbg" x="${tx}" y="${ty}" width="${tw}" height="32" rx="8"/>
+                 <text class="tag" x="${tx + tw / 2}" y="${ty + 23}" text-anchor="middle">${esc(r)}</text>`;
+        }
+        return `<rect class="hit${on ? " on" : ""}" data-room="${esc(r)}" x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" rx="4"><title>${esc(r)} 창</title></rect>${tag}`;
+      }).join("");
+    }
+    // 같은 그림이면 다시 불러오지 않고 표시만 바꿈
+    const img = box.querySelector("img");
+    if (img && img.dataset.file === file) {
+      const svg = box.querySelector("svg.overlay");
+      if (svg) svg.innerHTML = marks;
+      return;
+    }
+    box.innerHTML = `<img alt="${esc(T.label || S.type)} 평면도" data-file="${esc(file)}">` +
+      (W && H ? `<svg class="overlay" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${marks}</svg>` : "");
+    const im = box.querySelector("img");
+    im.onerror = showFallback;          // 그림이 없거나 깨지면 안내 상자로
+    im.src = file;
+  }
+
+  function renderMemo() {
+    const R = types[S.type].rooms[S.room];
+    const list = (R && R.memo) || [];
+    $("memo").innerHTML = `<b>${esc(S.room || "")} 창호 특이사항</b>` +
+      (list.length ? `<ul>${list.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : `<div>등록된 특이사항이 없습니다.</div>`);
+  }
+
+  function renderMeasure() {
+    const T = types[S.type], R = T.rooms[S.room] || {};
+    $("mWhere").textContent = `${T.label || S.type} · ${S.room || ""}`;
+    $("planNote").textContent = `${T.label || S.type} · 선택한 공간의 창 표시`;
+    $("vW").innerHTML = withUnit(R.w);
+    $("vH").innerHTML = withUnit(R.h);
+    $("vCeil").textContent = R.ceil ? `천장~바닥 ${plain(R.ceil)}` : "";
+    $("vBox").innerHTML = R.box ? withUnit(R.box) : "—";
+    const lv = R.box ? boxLevel(R.box) : { cls: "b1", text: "박스 정보 없음" };
+    const bd = $("boxBadge"); bd.className = "badge " + lv.cls; bd.textContent = lv.text;
+    $("src").textContent = R.src ? "근거 · " + R.src : "";
+    $("sampleBadge").hidden = !T.isSample;
+  }
+
+  function renderCalc() {
+    const R = types[S.type].rooms[S.room] || {};
+    document.querySelectorAll("#styleSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.style === S.style));
+    const out = $("calc");
+    if (!R.w) { out.innerHTML = ""; return; }
+    const side = CONFIG.railSideExtra, gap = CONFIG.floorGap;
+    const hasBox = !!R.box;
+    const dropFull = R.ceil ? R.ceil - gap : null;      // 천장(박스) ~ 바닥 - 띄움
+    let rows = [], checks = [];
+
+    if (S.style === "pinch" || S.style === "flat") {
+      const k = S.style === "pinch" ? CONFIG.fullness.pinch : CONFIG.fullness.flat;
+      const rail = R.w + side * 2;
+      const fabric = rail * k;
+      const two = R.w >= 2400;
+      rows = [
+        ["레일 길이", `${plain(rail)}<small>창 가로 + 양옆 ${plain(side)}씩</small>`],
+        ["권장 원단 폭", `${plain(fabric)}<small>레일 × ${k}배${two ? ` · 양창이면 한 장 ${plain(fabric / 2)}` : ""}</small>`],
+        ["커튼 높이", dropFull ? `${plain(dropFull)}<small>천장(박스)~바닥 − ${plain(gap)}</small>` : "—"]
+      ];
+      checks = [
+        `밑단은 바닥에서 ${fmt(gap)}~${fmt(gap * 1.5)}${S.unit} 띄우기 (끌림 방지)`,
+        hasBox && R.box < CONFIG.boxThresholds.manualMin ? "박스가 얕아 레일 2줄(겉·속커튼)은 빠듯함 — 한 줄 권장" : "속커튼까지 달 경우 레일 2줄이 박스에 들어가는지 확인",
+        "에어컨 배관·콘센트·창 손잡이에 주름이 걸리지 않는지 확인",
+        "세대마다 ±1~2cm 차이 — 주문 전 레일 자리 직접 실측"
+      ];
+    } else {
+      const max = CONFIG.blindMaxPanel;
+      const n = Math.max(1, Math.ceil(R.w / max));
+      const each = Math.floor(R.w / n / 10) * 10;
+      const hWin = R.h ? R.h + CONFIG.blindExtraH : null;
+      rows = [
+        ["추천 분할", `${n}장<small>한 장 ${plain(max)} 이하 기준</small>`],
+        ["한 장 폭", `${plain(each)}<small>창 가로 ÷ ${n}</small>`],
+        ["높이 (창틀 설치)", hWin ? `${plain(hWin)}<small>창 세로 + 위아래 ${plain(CONFIG.blindExtraH / 2)}씩</small>` : "—"],
+        ["높이 (박스 안 설치)", dropFull ? `${plain(dropFull)}<small>천장~바닥 − ${plain(gap)}</small>` : "—"]
+      ];
+      checks = [
+        n > 1 ? "나눈 블라인드 사이 틈(빛 샘) 위치가 창 문틀과 겹치게 맞추기" : "폭이 좁아 한 장으로 충분",
+        "박스 안에 달 때는 박스 안쪽 깊이와 브라켓 크기 확인",
+        "창 손잡이·방충망과 블라인드 날개가 닿지 않는지 확인",
+        "세대마다 ±1~2cm 차이 — 주문 전 직접 실측"
+      ];
+    }
+    out.innerHTML = `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd class="num">${v}</dd>`).join("")}</dl>
+      <ul class="check">${checks.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+      <p class="hint">업체·원단마다 배수와 여유값이 다릅니다. 견적 전 대략 크기를 가늠하는 용도로만 쓰세요.</p>`;
+  }
+
+  function render() {
+    renderChips(); renderTabs(); renderPlan(); renderMemo(); renderMeasure(); renderCalc();
+    const h = "#" + encodeURIComponent(S.type) + "/" + encodeURIComponent(S.room || "");
+    if (location.hash !== h) { try { history.replaceState(null, "", h); } catch (e) { /* file:// 등 */ } }
+  }
+
+  /* ---------- 복사 ---------- */
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+  function copyText(text) {
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      let ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove(); return ok;
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true, () => fallback());
+    }
+    return Promise.resolve(fallback());
+  }
+  $("copyBtn").addEventListener("click", () => {
+    const T = types[S.type], R = T.rooms[S.room] || {};
+    const u = S.unit;
+    const text = `${T.label || S.type} ${S.room} 창문 ${fmt(R.w)}×${fmt(R.h)}${u} / 박스폭 ${R.box ? fmt(R.box) + u : "정보 없음"}` +
+                 (T.isSample ? " (예시 수치)" : "");
+    copyText(text).then((ok) => toast(ok ? "복사했어요: " + text : "복사가 막혀 있어요. 길게 눌러 직접 복사해 주세요."));
+  });
+
+  /* ---------- 터치 ---------- */
+  $("typeChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-type]"); if (!b) return;
+    S.type = b.dataset.type; render();
+  });
+  document.querySelector(".unit").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-unit]"); if (!b) return;
+    S.unit = b.dataset.unit; render();
+  });
+  $("roomTabs").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-room]"); if (!b) return;
+    S.room = b.dataset.room; render();
+  });
+  $("plan").addEventListener("click", (e) => {
+    const r = e.target.closest && e.target.closest("[data-room]"); if (!r) return;
+    S.room = r.getAttribute("data-room"); render();
+  });
+  $("styleSeg").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-style]"); if (!b) return;
+    S.style = b.dataset.style; renderCalc();
+  });
+
+  /* ---------- 시작 ---------- */
+  $("caseLink").href = CONFIG.caseStudyUrl;
+  $("foot").textContent = `자료 기준일 ${FLOOR_DATA.updated || ""} · 평면도: 분양 안내 세대 평면도`;
+  if (!typeIds.length) {
+    document.querySelector(".wrap").insertAdjacentHTML("beforeend", "<p>등록된 타입 자료가 없습니다.</p>");
+    return;
+  }
+  render();
+})();
+</script>
+</body>
+</html>
