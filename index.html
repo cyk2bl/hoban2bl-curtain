@@ -74,6 +74,10 @@ const CONFIG = {
        counter: true — 싱크대 위 창(주방). 커튼 높이를 바닥까지 내리지 않음
        memo 창호 특이사항 목록   win 평면도 위 창 위치 [x1, y1, x2, y2] (그림 픽셀)
        src  값의 근거 (화면에 작게 표시)
+       site 업체가 확인해 준 현장 정보(선택). 적어 두면 "현장 확인" 칸에 미리 골라져 있음
+            예) site: { boxH: 100, back: "y", outlet: "l", ac: "n", handle: "y" }
+            boxH 커튼박스 높이(mm) · back 천장 보강재 y/n · outlet 콘센트 l 왼쪽/r 오른쪽/b 양쪽/n 없음
+            ac 에어컨 겹침 y/n · handle 창 손잡이 튀어나옴 y/n
    ===================================================================== */
 const FLOOR_DATA = {
   updated: "2026-12-21",
@@ -436,7 +440,7 @@ const FLOOR_DATA = {
           win: [568, 631, 668, 651],
           src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시 · 벽~벽: 입주예정자 실측"
         },
-        "침실3": {
+        "알파룸": {
           w: 1210, h: 1200, ceil: 2300, box: 110, wall: 2660,
           memo: ["뒤쪽 방 작은 창 — 단일 커튼이나 블라인드가 깔끔"],
           win: [192, 6, 260, 26],
@@ -484,7 +488,7 @@ const FLOOR_DATA = {
           win: [560, 631, 664, 651],
           src: "가로: 분양 평면도 그림 환산 · 세로·박스폭: 예시 · 벽~벽: 입주예정자 실측 (99A 값 적용)"
         },
-        "침실3": {
+        "알파룸": {
           w: 1210, h: 1200, ceil: 2300, box: 110, wall: 2660,
           memo: ["뒤쪽 방 작은 창 — 단일 커튼이나 블라인드가 깔끔"],
           win: [188, 6, 256, 26],
@@ -495,7 +499,7 @@ const FLOOR_DATA = {
   }
 };
 // 공간 탭 순서 (자료 없는 공간은 자동 숨김)
-const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파룸", "드레스룸", "주방"];
+const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "알파룸", "드레스룸", "주방"];
 </script>
 
 <style>
@@ -579,6 +583,36 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   .form-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
   .form-btns .btn{margin-top:0}
   .form-note{font-size:11.5px;color:var(--ink3);margin:2px 0 0}
+  .tri{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fcfcfd}
+  .tri-h{font-size:14px;font-weight:600;color:var(--ink2)}
+  .tri svg{display:block;width:100%;max-width:320px;height:auto;margin:8px auto 6px}
+  .tri-in{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .tri-in .t{font-size:12px;font-weight:700;color:var(--ink2);text-align:center;margin-bottom:3px}
+  .tri-in .inp{padding-right:7px}
+  .tri-in input{padding:0 3px 0 6px;font-size:16px}
+  .tri-in input::placeholder{color:#b4bcc8;font-weight:500}
+  .tri-min{font-size:12.5px;font-weight:600;color:var(--accent-ink);margin:7px 0 0}
+  .ask{border:1px solid #eac3a2;background:#fdf0e6;border-radius:12px;padding:10px 12px;color:#7d3d0e;font-size:13.5px}
+  .ask ul{margin:4px 0 0;padding-left:18px}
+
+  /* 현장 확인 · 상담 카드 */
+  #measureCard{scroll-margin-top:62px}
+  .site-row{display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .site-row .l{font-size:13.5px;font-weight:700;color:var(--ink2);line-height:1.3}
+  .site-row .l small{display:block;font-size:11px;font-weight:500;color:var(--ink3)}
+  .chips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+  .chips.three{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
+  .chips button{min-height:42px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer;padding:0 2px}
+  .chips button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+  .field{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding-right:10px;background:#fff}
+  .field input{flex:1;width:100%;min-width:0;min-height:42px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:var(--ink);padding:0 10px;outline:none}
+  .field input.n{text-align:right;font-weight:700}
+  .field input::placeholder{color:#a5aebb;font-weight:500;font-size:13.5px}
+  .field span{font-size:13px;color:var(--ink3)}
+  .field:focus-within,.form .inp:focus-within{border-color:var(--accent)}
+  .want-l{font-size:12.5px;font-weight:700;color:var(--ink2);margin:12px 0 5px}
+  .want-l:first-child{margin-top:0}
+  .cardtxt{margin:14px 0 0;padding:12px;border-radius:12px;background:var(--soft);font:inherit;font-size:13px;line-height:1.6;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
   .linkbtn{border:0;background:none;color:var(--accent-ink);font-weight:700;font-size:13px;cursor:pointer;min-height:40px;padding:0 2px;text-decoration:underline}
   .card-h small{color:var(--ink3);font-size:12px}
   .pad{padding:12px 14px 14px}
@@ -592,6 +626,13 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   .plan .tag{font-size:20px;font-weight:700;fill:#fff}
   .plan .tagbg{fill:var(--accent)}
   .noplan{display:block;width:100%;height:auto}
+  .viewseg{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--soft);flex:0 0 auto}
+  .viewseg button{min-height:38px;padding:0 13px;border:0;border-radius:9px;background:transparent;font-size:13.5px;font-weight:700;color:var(--ink2);cursor:pointer}
+  .viewseg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(28,38,53,.16)}
+  .viewseg .go3d{background:var(--accent);color:#fff}
+  .view3d{position:fixed;inset:0;z-index:40;background:#fff}
+  .view3d iframe{position:relative;z-index:1;display:block;width:100%;height:100%;border:0}
+  .view3d p{position:absolute;left:0;right:0;top:40%;text-align:center;color:var(--ink3);font-size:14px;margin:0}
   .memo{margin:12px 14px 14px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:13.5px;color:var(--ink2)}
   .memo b{display:block;font-size:12px;color:var(--ink3);font-weight:600;margin-bottom:2px}
   .memo ul{margin:0;padding-left:18px}
@@ -735,7 +776,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     <div class="pk-grid" id="typeGrid"></div>
     <div class="pk-label">공간</div>
     <div class="pk-grid" id="roomGrid" style="grid-template-columns:repeat(4,1fr)"></div>
-    <p class="pk-hint">평면도의 창을 눌러도 공간이 바뀝니다. 주황 점 = 내가 고친 값이 있는 공간</p>
+    <p class="pk-hint">평면도의 창을 눌러도 공간이 바뀝니다. 주황 점 = 내가 적은 내용이 있는 공간</p>
   </section>
 
   <!-- 내려가면 위에 붙는 막대 -->
@@ -745,7 +786,8 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
 
   <!-- 평면도 -->
   <section class="card" aria-labelledby="planTitle">
-    <div class="card-h"><h2 id="planTitle">평면도</h2><small id="planNote"></small></div>
+    <div class="card-h mid"><div><h2 id="planTitle">평면도</h2><small id="planNote"></small></div>
+      <div class="viewseg" role="group" aria-label="보기 전환"><button type="button" aria-pressed="true" id="see2d">평면도</button><button type="button" class="go3d" id="see3d">3D로 보기</button></div></div>
     <div class="plan" id="plan"></div>
     <div class="memo" id="memo"></div>
   </section>
@@ -782,6 +824,12 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     </div>
   </section>
 
+  <!-- 현장 확인 -->
+  <section class="card" id="siteCard" aria-labelledby="sTitle">
+    <div class="card-h"><h2 id="sTitle">현장 확인</h2><small id="siteCount"></small></div>
+    <div class="pad" style="padding-top:4px" id="site"></div>
+  </section>
+
   <!-- 계산기 -->
   <section class="card" aria-labelledby="cTitle">
     <div class="card-h mid"><h2 id="cTitle">셀프 계산기 · 스타일 비교</h2><button type="button" class="linkbtn" id="helpJump">용어 도움말 ↓</button></div>
@@ -793,11 +841,23 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     </div>
   </section>
 
+  <!-- 상담 카드 -->
+  <section class="card" id="consultCard" aria-labelledby="kTitle">
+    <div class="card-h"><h2 id="kTitle">상담 카드</h2><small id="kWhere"></small></div>
+    <div class="pad">
+      <div id="want"></div>
+      <pre class="cardtxt" id="cardText" aria-label="업체에 보낼 문구"></pre>
+      <button type="button" class="btn" id="cardCopy">상담 카드 복사</button>
+      <p class="form-note">카톡이나 문자에 붙여 넣어 어느 업체에나 보내면 됩니다. 적은 내용은 이 휴대폰(브라우저)에만 저장됩니다.</p>
+    </div>
+  </section>
+
   <!-- 도움말 (맨 아래) -->
   <details class="help" id="help"><summary>도움말 · 용어와 재는 법</summary><div class="body" id="helpBody"></div></details>
 
   <p class="foot" id="foot"></p>
 </div>
+<div class="view3d" id="view3d" role="dialog" aria-label="커튼 3D" hidden></div>
 <button type="button" class="to-top" id="toTop" aria-label="맨 위로" hidden><span aria-hidden="true">⌂</span>맨 위로</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -816,7 +876,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   try {
     const [t, r] = decodeURIComponent(location.hash.slice(1)).split("/");
     if (types[t]) S.type = t;
-    if (r) S.room = r;
+    if (r) S.room = r === "침실3" ? "알파룸" : r;      // 예전 이름으로 공유된 주소
   } catch (e) { /* 무시 */ }
 
   const roomsOf = (t) => {
@@ -846,14 +906,30 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   const MY_KEY = "hoban2bl-curtain:mine";
   let mine = {};
   try { mine = JSON.parse(localStorage.getItem(MY_KEY) || "{}") || {}; } catch (e) { mine = {}; }
+  // 예전 이름(침실3)으로 저장한 값은 알파룸으로 옮김
+  Object.keys(mine).forEach((k) => { if (k.endsWith("/침실3")) { const n = k.replace("침실3", "알파룸"); if (!mine[n]) mine[n] = mine[k]; delete mine[k]; } });
   const saveMine = () => { try { localStorage.setItem(MY_KEY, JSON.stringify(mine)); return true; } catch (e) { return false; } };
   const keyOf = (t, r) => t + "/" + r;
   // 화면에 쓰는 값 = 기본 자료 + 내가 고친 값
-  function cur() {
-    const base = (types[S.type].rooms || {})[S.room] || {};
-    const m = mine[keyOf(S.type, S.room)];
+  function curOf(t, r) {
+    const base = (types[t].rooms || {})[r] || {};
+    const m = mine[keyOf(t, r)];
     return m ? Object.assign({}, base, m.v, { mine: true, savedAt: m.at }) : base;
   }
+  const cur = () => curOf(S.type, S.room);
+
+  // 현장 확인 · 원하는 커튼 (이 기기 브라우저에만 저장)
+  const SITE_KEY = "hoban2bl-curtain:site";
+  let site = {};
+  try { site = JSON.parse(localStorage.getItem(SITE_KEY) || "{}") || {}; } catch (e) { site = {}; }
+  const siteOf = (t, r) => Object.assign({}, ((types[t].rooms || {})[r] || {}).site, site[keyOf(t, r)]);
+  function setSite(k, val) {
+    const key = keyOf(S.type, S.room), o = Object.assign({}, site[key]);
+    if (val == null || val === "") delete o[k]; else o[k] = val;
+    if (Object.keys(o).length) site[key] = o; else delete site[key];
+    try { localStorage.setItem(SITE_KEY, JSON.stringify(site)); } catch (e) { toast("저장 공간이 막혀 있어 새로고침하면 사라져요"); }
+  }
+  const touched = (t, r) => !!(mine[keyOf(t, r)] || site[keyOf(t, r)]);
 
   /* ---------- 그리기 ---------- */
   const groupOf = (t) => t.slice(0, 2);
@@ -869,7 +945,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     const rs = roomsOf(S.type);
     if (!rs.includes(S.room)) S.room = rs[0] || null;
     $("roomGrid").innerHTML = rs.map((r) =>
-      `<button type="button" data-room="${esc(r)}" aria-pressed="${r === S.room}" class="${mine[keyOf(S.type, r)] ? "mine" : ""}">${esc(r)}</button>`).join("");
+      `<button type="button" data-room="${esc(r)}" aria-pressed="${r === S.room}" class="${touched(S.type, r) ? "mine" : ""}">${esc(r)}</button>`).join("");
     document.querySelectorAll(".unit button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.unit === S.unit));
   }
 
@@ -940,31 +1016,184 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   function renderForm() {
     const R = cur();
     const fs = FIELDS.filter(([k]) => !(k === "ceil" && R.counter));
-    $("editForm").innerHTML = fs.map(([k, label, sub]) =>
+    $("editForm").innerHTML = fs.map(([k, label, sub]) => k === "ceil" ? triHtml(R) :
       `<label><span>${label}${sub ? `<small>${sub}</small>` : ""}</span>
         <div class="inp"><input inputmode="decimal" autocomplete="off" data-k="${k}" value="${esc(toUnit(R[k]))}" aria-label="${label}"><span>${S.unit}</span></div></label>`).join("") +
-      `<div class="form-btns"><button type="button" class="btn ghost" id="cancelEdit">취소</button><button type="button" class="btn" id="saveEdit">저장</button></div>` +
+      `<div class="ask" id="ask" role="alert" hidden></div>
+       <div class="form-btns" id="formBtns"><button type="button" class="btn ghost" id="cancelEdit">취소</button><button type="button" class="btn" id="saveEdit">저장</button></div>` +
       (R.mine ? `<button type="button" class="btn ghost" id="resetEdit">내 값 지우고 원래 값으로</button>` : "") +
       `<p class="form-note">직접 잰 값을 넣으면 계산기와 복사에 바로 쓰입니다. 이 휴대폰(브라우저)에만 저장되고 다른 사람에게는 보이지 않습니다.</p>`;
+    triMin();
   }
-  function saveForm() {
+
+  // 천장~바닥 세 곳 (왼쪽·가운데·오른쪽) → 가장 짧은 값을 씀
+  const TRI = ["왼쪽", "가운데", "오른쪽"];
+  function triHtml(R) {
+    const own = (mine[keyOf(S.type, S.room)] || {}).v || {};
+    const v = own.ceil3 || [null, own.ceil, null];           // 예시 값은 흐린 글씨로만 보여 줌
+    const ar = (x) => `<path d="M${x} 21V104M${x - 4} 27l4-6 4 6M${x - 4} 98l4 6 4-6" fill="none" stroke="#2c6e8f" stroke-width="1.8"/>`;
+    return `<div class="tri"><div class="tri-h">천장~바닥<small>커튼박스 <b>안쪽 천장</b>부터 바닥까지. 한 곳만 적어도 되고, 세 곳을 적으면 가장 짧은 값을 씁니다.</small></div>
+      <svg viewBox="0 0 320 124" aria-hidden="true">
+        <path d="M10 104h300" stroke="#8590a0" stroke-width="3"/><path d="M10 20h300" stroke="#8590a0" stroke-width="3"/>
+        <rect x="10" y="20" width="300" height="13" fill="#e8f1f6"/><path d="M10 33h300" stroke="#8590a0" stroke-dasharray="4 3"/>
+        <rect x="85" y="42" width="150" height="48" rx="2" fill="#f4f6f9" stroke="#c3cad5" stroke-width="2"/><path d="M160 42v48" stroke="#c3cad5" stroke-width="2"/>
+        ${ar(45)}${ar(160)}${ar(275)}
+        <text x="160" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="#1d5370">커튼박스 안쪽 천장</text>
+        <text x="160" y="119" text-anchor="middle" font-size="11" fill="#4a5566">바닥</text>
+      </svg>
+      <div class="tri-in">${TRI.map((t, i) => `<div><div class="t">${t}</div><div class="inp"><input inputmode="decimal" autocomplete="off" data-tri="${i}" value="${esc(toUnit(v[i]))}" placeholder="${esc(toUnit(R.ceil))}" aria-label="천장~바닥 ${t}"><span>${S.unit}</span></div></div>`).join("")}</div>
+      <p class="tri-min" id="triMin"></p></div>`;
+  }
+  const inNum = (inp) => { const raw = inp.value.trim().replace(/,/g, ""); return raw === "" ? null : Number(raw); };
+  const toMm = (n) => (S.unit === "cm" ? n * 10 : n);
+  function triMin() {
+    const out = $("triMin"); if (!out) return;
+    const a = [...$("editForm").querySelectorAll("[data-tri]")].map(inNum).filter((n) => n > 0).map(toMm);
+    const gap = Math.max(...a) - Math.min(...a), [lo, hi] = RANGE.ceil;      // 아직 덜 친 숫자가 있으면 말하지 않음
+    out.textContent = a.length < 2 || a.some((x) => x < lo || x > hi) ? "" : `가장 짧은 ${plain(Math.min(...a))}를 씁니다${gap ? ` · 세 곳 차이 ${plain(gap)}` : ""}`;
+  }
+
+  // cm·mm 착각 잡기: 그 자리에 맞는 크기인지 보고, 단위만 바꾸면 맞을 때 물어봄
+  const RANGE = { ceil: [2000, 3000], box: [60, 400], wall: [1000, 8000], boxH: [30, 400] };
+  function judge(k, n, base) {
+    const a = toMm(n), b = S.unit === "cm" ? n : n * 10;
+    const [lo, hi] = RANGE[k] || (base ? [base * 0.5, base * 2] : [300, 6000]);
+    const ok = (x) => x >= lo && x <= (k === "h" ? Math.min(hi, 2600) : hi);      // 창 세로는 천장보다 클 수 없음
+    return ok(a) ? { mm: a } : ok(b) ? { mm: a, fix: b } : { mm: a, odd: true };
+  }
+  const askText = (label, n) => S.unit === "cm" ? `${label} ${n}cm → 혹시 ${n}mm(${n / 10}cm)인가요?` : `${label} ${n}mm → 혹시 ${n}cm(${(n * 10).toLocaleString("ko-KR")}mm)인가요?`;
+
+  function saveForm(mode) {      // mode: 없음 = 확인 후 저장 · "fix" = 단위 바꿔 저장 · "asis" = 숫자 그대로 저장
     const base = (types[S.type].rooms || {})[S.room] || {};
-    const v = {}; let bad = false;
-    $("editForm").querySelectorAll("input[data-k]").forEach((inp) => {
-      const raw = inp.value.trim().replace(/,/g, "");
+    const own = (mine[keyOf(S.type, S.room)] || {}).v || {};
+    const v = {}, tri = [null, null, null], asks = []; let bad = false, fixable = false;
+    $("editForm").querySelectorAll("input[data-k],input[data-tri]").forEach((inp) => {
+      const isTri = inp.dataset.tri != null, k = isTri ? "ceil" : inp.dataset.k, n = inNum(inp);
+      const mark = () => inp.parentElement.classList.add("bad");
       inp.parentElement.classList.remove("bad");
-      if (raw === "") return;                               // 빈칸 = 원래 값 사용
-      const n = parseFloat(raw);
-      const mm = S.unit === "cm" ? n * 10 : n;
-      if (!isFinite(n) || mm < 50 || mm > 10000) { inp.parentElement.classList.add("bad"); bad = true; return; }
+      if (n === null) return;                               // 빈칸 = 원래 값 사용
+      if (!isFinite(n) || n <= 0) { mark(); bad = true; return; }
+      const j = judge(k, n, base[k]), label = inp.getAttribute("aria-label");
+      let mm = j.mm;
+      if (!mode && j.fix) { mark(); fixable = true; asks.push(askText(label, n)); return; }
+      if (mode === "fix" && j.fix) mm = j.fix;
+      if (mm < 50 || mm > 10000) { mark(); bad = true; return; }
+      if (!mode && j.odd) { mark(); asks.push(`${label} ${n}${S.unit} → 보통 크기와 많이 달라요. 맞는지 다시 봐 주세요.`); return; }
       const r = Math.round(mm);
-      if (r !== base[inp.dataset.k]) v[inp.dataset.k] = r;   // 원래 값과 같으면 저장 안 함
+      if (isTri) tri[+inp.dataset.tri] = r;
+      else if (r !== base[k] || inp.dataset.hit || own[k] != null) v[k] = r;   // 손대지 않은 예시 값은 저장 안 함 (직접 적었으면 예시와 같아도 내 값)
     });
+    if (tri.some((x) => x)) { v.ceil = Math.min(...tri.filter((x) => x)); v.ceil3 = tri; }
+    if (!bad && asks.length) {
+      const a = $("ask");
+      a.innerHTML = `<b>저장 전에 확인해 주세요</b><ul>${asks.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+        <div class="form-btns" style="margin-top:10px">${fixable
+          ? `<button type="button" class="btn ghost" id="askAsis">아니요, 그대로</button><button type="button" class="btn" id="askFix">네, 바꿔서 저장</button>`
+          : `<button type="button" class="btn ghost" id="askAsis">맞아요, 저장</button><button type="button" class="btn" id="askBack">다시 볼게요</button>`}</div>`;
+      a.hidden = false; $("formBtns").hidden = true; a.scrollIntoView({ behavior: "smooth", block: "nearest" }); return;
+    }
     if (bad) { toast(`숫자를 확인해 주세요 (${S.unit === "cm" ? "5~1000cm" : "50~10,000mm"})`); return; }
     const k = keyOf(S.type, S.room);
     if (Object.keys(v).length) mine[k] = { v, at: new Date().toISOString().slice(0, 10) }; else delete mine[k];
-    toast(saveMine() ? (mine[k] ? "저장했어요 · 이 휴대폰에만 보관" : "원래 값과 같아서 따로 저장하지 않았어요") : "저장 공간이 막혀 있어 새로고침하면 사라져요");
+    toast(saveMine() ? (mine[k] ? "저장했어요 · 이 휴대폰에만 보관" : "고친 칸이 없어서 원래 값을 그대로 써요") : "저장 공간이 막혀 있어 새로고침하면 사라져요");
     S.editing = false; render();
+  }
+
+  const triCount = (R) => (R.ceil3 || []).filter((x) => x).length;
+  const triGap = (R) => { const a = (R.ceil3 || []).filter((x) => x); return a.length > 1 ? Math.max(...a) - Math.min(...a) : 0; };
+
+  /* ---------- 현장 확인 ---------- */
+  // when: 이 공간에 물어볼 항목인지. 모르는 것은 비워 두면 상담 카드에 "확인 못 한 것"으로 나감
+  const SITE = [
+    { k: "hasBox", label: "커튼박스", opts: [["y", "있음"], ["n", "없음"]], when: (R) => !R.box },
+    { k: "back", label: "천장 보강재", sub: "나사 박을 나무·합판", opts: [["y", "있음"], ["n", "없음"]], when: (R) => !R.counter },
+    { k: "outlet", label: "전동용 콘센트", sub: "방 안에서 창을 볼 때", opts: [["l", "왼쪽"], ["r", "오른쪽"], ["b", "양쪽"], ["n", "없음"]], when: (R) => !R.counter },
+    { k: "ac", label: "에어컨", sub: "커튼 자리와", opts: [["n", "안 겹침"], ["y", "겹침"]], when: (R) => !R.counter },
+    { k: "handle", label: "창 손잡이", sub: "창틀 밖으로", opts: [["n", "안 나옴"], ["y", "튀어나옴"]], when: () => true }
+  ];
+  const needBoxH = (R, V) => !!R.box || V.hasBox === "y";
+  const siteItems = (R) => SITE.filter((i) => i.when(R));
+  // [확인한 개수, 전체, 못 한 것 이름들]
+  function siteState(R, V) {
+    const miss = siteItems(R).filter((i) => !V[i.k]).map((i) => i.label);
+    if (needBoxH(R, V) && !V.boxH) miss.unshift("커튼박스 높이");
+    const all = siteItems(R).length + (needBoxH(R, V) ? 1 : 0);
+    return { done: all - miss.length, all, miss };
+  }
+  const chips = (attr, k, opts, val, cls) => `<div class="chips${cls ? " " + cls : ""}" role="group">${opts.map(([v, t]) =>
+    `<button type="button" data-${attr}="${k}" data-v="${v}" aria-pressed="${v === val}">${t}</button>`).join("")}</div>`;
+  let boxAsk = null;      // 커튼박스 높이 단위 되묻기
+  function siteCount() { const st = siteState(cur(), siteOf(S.type, S.room)); $("siteCount").textContent = `${S.room || ""} · ${st.done}/${st.all} 확인`; $("siteClear").hidden = !site[keyOf(S.type, S.room)]; }
+  function renderSite() {
+    const R = cur(), V = siteOf(S.type, S.room);
+    const row = (label, sub, html) => `<div class="site-row"><div class="l">${label}${sub ? `<small>${sub}</small>` : ""}</div>${html}</div>`;
+    const boxRow = needBoxH(R, V) ? row("커튼박스 높이", "앞턱 끝~안쪽 천장",
+      `<div class="field"><input class="n" id="boxH" inputmode="decimal" autocomplete="off" value="${esc(toUnit(V.boxH))}" placeholder="재서 적기" aria-label="커튼박스 높이"><span>${S.unit}</span></div>`) +
+      (boxAsk ? `<div class="ask" role="alert" style="margin:8px 0">${esc(askText("커튼박스 높이", boxAsk.n))}
+        <div class="form-btns" style="margin-top:8px"><button type="button" class="btn ghost" id="boxNo">다시 적기</button><button type="button" class="btn" id="boxYes">네, 바꾸기</button></div></div>` : "") : "";
+    const its = siteItems(R).map((i) => [i, row(i.label, i.sub, chips("site", i.k, i.opts, V[i.k]))]);
+    const has = its.filter(([i]) => i.k === "hasBox").map((x) => x[1]).join(""), rest = its.filter(([i]) => i.k !== "hasBox").map((x) => x[1]).join("");
+    $("site").innerHTML = has + boxRow + rest +
+      row("그 밖에", "", `<div class="field"><input id="siteMemo" maxlength="80" autocomplete="off" value="${esc(V.memo || "")}" placeholder="예: 에어컨이 벽에서 30cm" aria-label="그 밖에 적을 것"></div>`) +
+      `<p class="form-note" style="margin-top:8px">모르는 것은 비워 두세요. 상담 카드에 '확인 못 한 것'으로 적혀 업체가 볼 수 있어요. 고른 것을 다시 누르면 지워집니다.${R.counter ? "" : " 천장 보강재는 두드려 짐작하지 말고 시공사나 업체에 물어보세요."}</p>` +
+      `<button type="button" class="linkbtn" id="siteClear">이 공간의 현장 확인·원하는 커튼 지우기</button>`;
+    siteCount();
+  }
+
+  /* ---------- 상담 카드 ---------- */
+  const KINDS = [["pinch", "나비주름"], ["flat", "민자주름"], ["combi", "콤비블라인드"], ["wood", "우드블라인드"], ["roll", "롤스크린"]];
+  const LAYERS = [["both", "겉+속커튼"], ["outer", "겉커튼만"], ["inner", "속커튼만"]];
+  const POWERS = [["hand", "수동"], ["motor", "전동"]];
+  const nameOf = (list, v) => (list.find(([k]) => k === v) || [])[1];
+  const isCurtain = (k) => k === "pinch" || k === "flat";
+  function roomText(r) {
+    const T = types[S.type], R = curOf(S.type, r), V = siteOf(S.type, r), own = (mine[keyOf(S.type, r)] || {}).v || {}, th = CONFIG.boxThresholds;
+    const ex = (k) => (R.mine && T.isSample && own[k] == null ? "(예시)" : "");      // 일부만 쟀을 때 안 잰 값 표시
+    const L = [`■ ${r} (${R.mine ? "직접 잰 값" : T.isSample ? "예시 수치, 아직 안 잼" : "조회기 값"})`];
+    const wh = own.w != null || own.h != null;
+    let a = `- 창 ${fmt(R.w)}${wh ? ex("w") : ""}×${fmt(R.h)}${S.unit}${wh ? ex("h") : ex("w")}`;
+    if (R.counter) a += " · 싱크대 위 창";
+    else if (R.ceil) a += ` / 천장~바닥 ${plain(R.ceil)}${ex("ceil")}`;
+    L.push(a);
+    if (triCount(R) > 1) L.push(`  (${R.ceil3.map((x, i) => x ? `${TRI[i]} ${fmt(x)}` : "").filter(Boolean).join(" · ")} 중 가장 짧은 값)`);
+    const b = [];
+    if (R.box) b.push(`커튼박스 폭 ${plain(R.box)}${ex("box")}`);
+    else if (V.hasBox) b.push(`커튼박스 ${V.hasBox === "y" ? "있음" : "없음"}`);
+    if (needBoxH(R, V) && V.boxH) b.push(`박스 높이 ${plain(V.boxH)}`);
+    if (R.wall) b.push(`벽~벽 ${plain(R.wall)}`);
+    if (b.length) L.push("- " + b.join(" / "));
+    const word = { back: { y: "천장 보강재 있음", n: "천장 보강재 없음" }, outlet: { l: "콘센트 왼쪽", r: "콘센트 오른쪽", b: "콘센트 양쪽", n: "콘센트 없음" },
+      ac: { y: "에어컨이 커튼 자리와 겹침", n: "에어컨 안 겹침" }, handle: { y: "창 손잡이 튀어나옴", n: "창 손잡이 안 튀어나옴" } };
+    const f = siteItems(R).filter((i) => word[i.k] && V[i.k]).map((i) => word[i.k][V[i.k]]);
+    if (f.length) L.push("- 현장: " + f.join(", "));
+    if (V.memo) L.push("- 메모: " + V.memo);
+    const cl = isCurtain(V.kind);
+    L.push("- 원하는 것: " + ([nameOf(KINDS, V.kind), cl ? nameOf(LAYERS, V.layer) : "", nameOf(POWERS, V.power)].filter(Boolean).join(" · ") || "아직 못 정함"));
+    const q = [];
+    if (cl && V.layer === "both" && R.box && R.box < th.manualMin) q.push(`박스 폭 ${plain(R.box)}에 두 줄이 들어가는지`);
+    if (V.power === "motor" && V.outlet === "n") q.push("콘센트 없이 전동(충전식)이 되는지");
+    if (V.kind && !cl && V.handle === "y") q.push("블라인드가 창 손잡이에 걸리지 않는지");
+    if (V.kind && V.ac === "y") q.push("에어컨과 겹치는 자리를 어떻게 할지");
+    if (triGap(R) >= 10) q.push(`높이 차이 ${plain(triGap(R))}를 밑단에서 맞출 수 있는지`);
+    if (q.length) L.push("- 물어볼 것: " + q.join(", "));
+    const miss = siteState(R, V).miss;
+    if (miss.length) L.push("- 확인 못 한 것: " + miss.join(", "));
+    return L.join("\n");
+  }
+  const otherRooms = () => roomsOf(S.type).filter((r) => r !== S.room && touched(S.type, r));
+  function cardText() {
+    const rs = S.scope === "all" ? roomsOf(S.type).filter((r) => r === S.room || touched(S.type, r)) : [S.room];
+    return `[커튼 상담] 용곡호반 2블럭 ${types[S.type].label || S.type}\n${rs.map(roomText).join("\n\n")}\n\n※ 참고용 치수입니다. 제작 전 방문 실측 부탁드립니다.`;
+  }
+  function renderCard() {
+    const V = siteOf(S.type, S.room), n = otherRooms().length;
+    $("kWhere").textContent = `${types[S.type].label || S.type} · ${S.room || ""}`;
+    const block = (t, html) => `<div class="want-l">${t}</div>${html}`;
+    $("want").innerHTML = block(`${esc(S.room || "")}에 원하는 커튼`, chips("want", "kind", KINDS, V.kind, "three")) +
+      (isCurtain(V.kind) ? block("구성", chips("want", "layer", LAYERS, V.layer)) : "") +
+      (V.kind ? block("여닫기", chips("want", "power", POWERS, V.power)) : "") +
+      (n ? block("담을 공간", chips("scope", "scope", [["one", `${esc(S.room)}만`], ["all", `적어 둔 공간 모두 (${n + 1}곳)`]], S.scope === "all" ? "all" : "one")) : "");
+    $("cardText").textContent = cardText();
   }
 
   function renderMeasure() {
@@ -975,10 +1204,10 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     $("editBtn").textContent = S.editing ? "닫기" : "수정";
     if (S.editing) renderForm();
     $("mWhere").textContent = `${T.label || S.type} · ${S.room || ""}`;
-    $("planNote").textContent = `${T.label || S.type} · 선택한 공간의 창 표시`;
+    $("planNote").textContent = `${T.label || S.type} · ${S.room || ""} 창 표시`;
     $("vW").innerHTML = withUnit(R.w);
     $("vH").innerHTML = withUnit(R.h);
-    $("vCeil").textContent = R.counter ? "싱크대 위 창" : R.ceil ? `천장~바닥 ${plain(R.ceil)}` : "";
+    $("vCeil").textContent = R.counter ? "싱크대 위 창" : R.ceil ? `천장~바닥 ${plain(R.ceil)}${triCount(R) > 1 ? ` (${triCount(R)}곳 중 가장 짧음)` : ""}` : "";
     $("vWall").textContent = R.wall ? `방 벽~벽 ${plain(R.wall)}` : "";
     $("vBox").innerHTML = R.box ? withUnit(R.box) : "—";
     const lv = R.box ? boxLevel(R.box) : { cls: "b1", text: "박스 정보 없음" };
@@ -1117,6 +1346,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
         "에어컨 배관·콘센트·창 손잡이에 주름이 걸리지 않는지 확인",
         "세대마다 ±1~2cm 차이 — 주문 전 레일 자리 직접 실측"
       ];
+      if (triGap(R) >= 10) checks.unshift(`천장~바닥이 자리마다 ${plain(triGap(R))} 다름 — 밑단을 맞출 수 있는지 업체에 확인`);
     } else {
       const max = CONFIG.blindMaxPanel;
       const n = Math.max(1, Math.ceil(R.w / max));
@@ -1143,7 +1373,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   }
 
   function render() {
-    renderPicker(); renderPlan(); renderMemo(); renderMeasure(); renderCalc();
+    renderPicker(); renderPlan(); renderMemo(); renderMeasure(); boxAsk = null; renderSite(); renderCalc(); renderCard();
     const h = "#" + encodeURIComponent(S.type) + "/" + encodeURIComponent(S.room || "");
     if (location.hash !== h) { try { history.replaceState(null, "", h); } catch (e) { /* file:// 등 */ } }
   }
@@ -1193,7 +1423,12 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   });
   document.querySelector(".unit").addEventListener("click", (e) => {
     const b = e.target.closest("[data-unit]"); if (!b) return;
+    if (b.dataset.unit === S.unit) return;
+    // 수정 칸에 적던 숫자는 새 단위로 바꿔서 그대로 둠
+    const sel = "input[data-k],input[data-tri]";
+    const typed = S.editing ? [...$("editForm").querySelectorAll(sel)].map((i) => { const n = inNum(i); return { hit: i.dataset.hit, mm: n === null ? "" : isFinite(n) ? toMm(n) : null }; }) : null;
     S.unit = b.dataset.unit; render();
+    if (typed) { $("editForm").querySelectorAll(sel).forEach((i, x) => { if (typed[x].mm !== null) i.value = toUnit(typed[x].mm); if (typed[x].hit) i.dataset.hit = "1"; }); triMin(); }
   });
   $("plan").addEventListener("click", (e) => {
     const r = e.target.closest && e.target.closest("[data-room]"); if (!r) return;
@@ -1203,10 +1438,50 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   $("editForm").addEventListener("click", (e) => {
     const id = e.target.id;
     if (id === "saveEdit") saveForm();
+    else if (id === "askFix") saveForm("fix");
+    else if (id === "askAsis") saveForm("asis");
+    else if (id === "askBack") closeAsk();
     else if (id === "cancelEdit") { S.editing = false; render(); }
     else if (id === "resetEdit") { delete mine[keyOf(S.type, S.room)]; saveMine(); S.editing = false; render(); toast("원래 값으로 돌렸어요"); }
   });
-  $("editForm").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); saveForm(); } });
+  const closeAsk = () => { $("ask").hidden = true; $("formBtns").hidden = false; };
+  $("editForm").addEventListener("input", (e) => { e.target.dataset.hit = "1"; closeAsk(); triMin(); });
+  $("editForm").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); saveForm(); } });
+
+  // 현장 확인 · 상담 카드
+  const pickSite = (k, v) => { setSite(k, siteOf(S.type, S.room)[k] === v ? "" : v); renderPicker(); renderSite(); renderCard(); };
+  $("site").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.site) pickSite(b.dataset.site, b.dataset.v);
+    else if (b.id === "boxYes") { setSite("boxH", Math.round(boxAsk.fix)); boxAsk = null; renderPicker(); renderSite(); renderCard(); }
+    else if (b.id === "boxNo") { boxAsk = null; renderSite(); $("boxH").focus(); }
+    else if (b.id === "siteClear") {
+      delete site[keyOf(S.type, S.room)]; try { localStorage.setItem(SITE_KEY, JSON.stringify(site)); } catch (x) { /* 무시 */ }
+      renderPicker(); renderSite(); renderCard(); toast("이 공간의 현장 확인을 지웠어요");
+    }
+  });
+  $("site").addEventListener("input", (e) => { if (e.target.id === "siteMemo") { setSite("memo", e.target.value.trim()); renderCard(); } });
+  $("site").addEventListener("change", (e) => {
+    if (e.target.id === "siteMemo") { renderPicker(); return; }
+    if (e.target.id !== "boxH") return;
+    const n = inNum(e.target); boxAsk = null;
+    if (n === null) setSite("boxH", "");
+    else {
+      const j = isFinite(n) && n > 0 ? judge("boxH", n) : { odd: true };
+      if (j.fix) boxAsk = { n, fix: j.fix };
+      else if (j.odd) toast(`커튼박스 높이를 확인해 주세요 (${plain(RANGE.boxH[0])}~${plain(RANGE.boxH[1])})`);
+      else setSite("boxH", Math.round(j.mm));
+    }
+    // 단추는 다시 그리지 않음: 적고 나서 바로 누른 다른 단추의 터치가 사라지지 않게
+    renderPicker(); siteCount(); $("cardText").textContent = cardText();
+    if (boxAsk || $("boxYes")) renderSite();
+  });
+  $("want").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.want) pickSite(b.dataset.want, b.dataset.v);
+    else if (b.dataset.scope) { S.scope = b.dataset.v; renderCard(); }
+  });
+  $("cardCopy").addEventListener("click", () => copyText(cardText()).then((ok) => toast(ok ? "상담 카드를 복사했어요. 카톡에 붙여 넣으세요" : "복사가 막혀 있어요. 위 글을 길게 눌러 복사해 주세요.")));
   $("miniBtn").addEventListener("click", () => $("picker").scrollIntoView({ behavior: "smooth", block: "start" }));
   $("helpJump").addEventListener("click", () => { $("help").open = true; $("help").scrollIntoView({ behavior: "smooth", block: "start" }); });
   // 고르기 상자가 화면 밖으로 나가면 위에 얇은 막대 표시
@@ -1221,7 +1496,7 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   $("toTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   $("resetAll").addEventListener("click", () => {
     S.type = types[CONFIG.defaultType] ? CONFIG.defaultType : typeIds[0]; S.room = null;
-    S.unit = CONFIG.defaultUnit === "cm" ? "cm" : "mm"; S.style = "pinch"; S.editing = false;
+    S.unit = CONFIG.defaultUnit === "cm" ? "cm" : "mm"; S.style = "pinch"; S.editing = false; S.scope = "one";
     S.diy = { open: false, panels: null, fw: 1400, rep: 0 };
     document.querySelectorAll("details.help").forEach((d) => { d.open = false; });
     render(); window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1245,6 +1520,33 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
   $("compare").addEventListener("click", (e) => {
     const b = e.target.closest("[data-style]"); if (!b) return;
     S.style = b.dataset.style; renderCalc();
+  });
+
+  /* ---------- 3D (3d.html 을 화면 가득 띄움. 누를 때만 불러옴) ---------- */
+  function open3d() {
+    const v = {}, k = {}, as = { pinch: "pinch", flat: "flat", blind: "combi" };
+    roomsOf(S.type).forEach((r) => {
+      const R = curOf(S.type, r), W = siteOf(S.type, r);
+      v[r] = { w: R.w, h: R.h, ceil: R.ceil, box: R.box, wall: R.wall, counter: R.counter, mine: R.mine };
+      if (W.kind) k[r] = { style: W.kind, sheer: W.layer ? W.layer !== "outer" : undefined };
+    });
+    if (!k[S.room]) k[S.room] = { style: as[S.style] };
+    $("view3d").innerHTML = `<p>3D를 불러오는 중…</p><iframe title="커튼 3D"></iframe>`;
+    $("view3d").querySelector("iframe").src = "3d.html#" + encodeURIComponent(JSON.stringify({ t: S.type, r: S.room, v, k }));
+    $("view3d").hidden = false; document.documentElement.style.overflow = "hidden";
+    try { history.pushState({ view3d: 1 }, ""); } catch (e) { /* 무시 */ }      // 휴대폰 뒤로 가기로도 닫히게
+  }
+  function close3d() {
+    if ($("view3d").hidden) return;
+    $("view3d").hidden = true; $("view3d").innerHTML = ""; document.documentElement.style.overflow = ""; $("see3d").focus({ preventScroll: true });
+  }
+  $("see3d").addEventListener("click", open3d);
+  window.addEventListener("popstate", () => { close3d(); render(); });
+  window.addEventListener("message", (e) => {
+    const f = $("view3d").querySelector("iframe"), m = e.data;
+    if (!f || e.source !== f.contentWindow || !m || m.from !== "curtain3d") return;
+    if (m.room && roomsOf(S.type).includes(m.room)) { S.room = m.room; S.editing = false; }      // 화면은 닫을 때 맞춤
+    if (m.close) { if (history.state && history.state.view3d) history.back(); else { close3d(); render(); } }
   });
 
   /* ---------- 시작 ---------- */
@@ -1279,6 +1581,15 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
       <dt>커튼박스 폭 배지</dt>
       <dd>${cm(th.motorMin)} 이상이면 겉·속커튼 두 줄에 전동레일도 여유, ${cm(th.manualMin)}~${cm(th.motorMin - 10)}는 수동 두 줄, 그보다 얕으면 한 줄 커튼이나 블라인드가 무난합니다.</dd>
     </dl>
+    <h4>현장 확인 항목</h4>
+    <dl>
+      <dt>커튼박스 높이</dt>
+      <dd>커튼박스 앞턱 아래 끝에서 박스 안쪽 천장까지. 이 높이가 넉넉해야 레일이나 블라인드 몸통이 밖에서 안 보입니다.</dd>
+      <dt>천장 보강재</dt>
+      <dd>레일 나사를 단단히 박도록 천장 속에 댄 나무나 합판. 없으면 무거운 커튼은 다른 고정 방법이 필요할 수 있습니다.</dd>
+      <dt>전동용 콘센트</dt>
+      <dd>전동 커튼·블라인드 모터에 꽂을 콘센트. 있는 쪽에 맞춰 모터 방향을 정합니다.</dd>
+    </dl>
     <h4>직접 만들기 (원단 몇 마?)</h4>
     <dl>
       <dt>시접</dt>
@@ -1295,8 +1606,8 @@ const ROOM_ORDER = ["거실", "안방", "침실1", "침실2", "침실3", "알파
     <h4>직접 재는 법 (주문 전 꼭)</h4>
     <ol>
       <li>줄자로 창 가로를 위·가운데·아래 세 곳 재고 <b>가장 짧은 값</b>을 적습니다.</li>
-      <li>세로도 왼쪽·가운데·오른쪽 세 곳 재고 가장 짧은 값을 적습니다.</li>
-      <li>커튼은 커튼박스 안쪽 길이(벽~벽)와 박스 안 천장~바닥 높이를 잽니다.</li>
+      <li>창 세로도 왼쪽·가운데·오른쪽 세 곳 재고 가장 짧은 값을 적습니다.</li>
+      <li>커튼은 커튼박스 안쪽 길이(벽~벽)와 박스 안쪽 천장~바닥 높이를 잽니다. 높이는 '수정'의 세 칸에 그대로 적으면 가장 짧은 값을 알아서 씁니다.</li>
       <li>에어컨 배관 구멍·콘센트·창 손잡이 위치를 사진으로 남겨 업체에 보여 줍니다.</li>
     </ol>`;
   $("foot").textContent = `자료 기준일 ${FLOOR_DATA.updated || ""} · 평면도: 분양 안내 세대 평면도`;
