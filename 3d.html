@@ -19,14 +19,16 @@
   .rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:0 16px 8px}
   .rooms button,.opt button{min-height:40px;border-radius:9px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:var(--ink2);padding:0 4px}
   .rooms button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-  .stage{position:sticky;top:0;z-index:5;height:min(54vh,460px);background:#e9edf1;overflow:hidden;touch-action:none}
+  .top{position:sticky;top:0;z-index:5;background:#fff}
+  .top.ed .stage{height:min(42vh,400px)}
+  .stage{position:relative;height:min(54vh,460px);background:#e9edf1;overflow:hidden;touch-action:none}
   .stage canvas{display:block;width:100%;height:100%}
   .lab{position:absolute;left:0;top:0;pointer-events:none;background:rgba(255,255,255,.94);border:1px solid #c9dde8;color:var(--accent-ink);border-radius:7px;padding:1px 7px;font-size:11.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
   .lab.warn{background:#fdf0e6;border-color:#eac3a2;color:#94470f}
   .views{position:absolute;right:10px;top:10px;display:flex;gap:4px}
   .views button{min-height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.94);font-size:12px;font-weight:700}
   .views button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
-  .pick{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:11px;padding:6px 6px 6px 12px}
+  .pick{display:flex;align-items:center;gap:6px;background:#fff;border-bottom:1px solid var(--line);padding:7px 16px}
   .pick b{flex:1;font-size:13px;min-width:0}
   .pick b small{font-weight:500;color:var(--ink3);margin-left:4px}
   .pick button{min-height:38px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:12.5px}
@@ -48,11 +50,11 @@
   .imgbox p{margin:0 0 10px;font-weight:700;font-size:14px}
   /* 조회기 첫 화면에 끼워 넣은 작은 모드 */
   body.mini header,body.mini .rooms,body.mini .fullonly{display:none}
-  body.mini .stage{position:relative;height:min(86vw,360px);touch-action:pan-y}
+  body.mini .top{position:static}
+  body.mini .stage{height:min(86vw,360px);touch-action:pan-y}
   body.mini .stage canvas{touch-action:pan-y!important}
   body.mini .panel{padding:0 14px 12px}
-  body.mini .sw{gap:5px;flex-wrap:nowrap}
-  body.mini .sw button{width:auto;height:auto;flex:0 1 32px;aspect-ratio:1;min-width:0;min-height:0;padding:0}
+
   .panel{padding:0 16px calc(28px + env(safe-area-inset-bottom))}
   .open{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:12px 0 4px;font-size:12.5px;font-weight:700;color:var(--ink2)}
   input[type=range]{width:100%;height:32px;accent-color:var(--accent)}
@@ -60,8 +62,8 @@
   .opt > span{font-size:12.5px;font-weight:700;color:var(--ink2)}
   .opt .g{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
   .opt button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
-  .sw{display:flex;gap:5px;flex-wrap:wrap}
-  .opt .sw button{width:33px;min-height:33px;height:33px;border-radius:50%;padding:0;border:1px solid #cfd5dd}
+  .sw{display:flex;gap:5px}
+  .opt .sw button{flex:0 1 33px;aspect-ratio:1;min-width:0;min-height:0;border-radius:50%;padding:0;border:1px solid #cfd5dd}
   .opt .sw button[aria-pressed="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
   h2{font-size:14.5px;margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line)}
   .add{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
@@ -79,8 +81,19 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
   @media (min-width:900px){
     .main{display:grid;grid-template-columns:1fr 380px;gap:20px;padding:0 16px}
-    .stage{height:calc(100vh - 120px);border-radius:14px;top:12px}
+    .top{height:calc(100vh - 120px);top:12px;align-self:start;display:flex;flex-direction:column}
+    .top .stage,.top.ed .stage{flex:1;height:auto;min-height:0;border-radius:14px}
     .panel{padding:0 0 28px}
+  }
+  /* 휴대폰을 가로로 눕혔을 때: 왼쪽 3D, 오른쪽 단추 */
+  @media (min-width:560px) and (max-height:520px){
+    body:not(.mini) .app{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,42%);grid-template-rows:auto auto 1fr;max-width:none}
+    body:not(.mini) .main{display:contents}
+    body:not(.mini) .top{grid-column:1;grid-row:1 / 4;top:0;height:100vh;align-self:start;display:flex;flex-direction:column}
+    body:not(.mini) .top .stage{flex:1;height:auto;min-height:0;border-radius:0}
+    body:not(.mini) .pick{padding:5px 10px} body:not(.mini) .sz small{display:none}
+    body:not(.mini) header,body:not(.mini) .rooms,body:not(.mini) .panel{grid-column:2;padding-left:12px;padding-right:12px}
+    body:not(.mini) .add{grid-template-columns:repeat(3,1fr)}
   }
 </style>
 </head>
@@ -89,9 +102,11 @@
   <header><button type="button" class="back" id="back" hidden>‹ 조회기로</button><h1 id="title"></h1><span class="tag" id="tag"></span></header>
   <div class="rooms" id="rooms" role="group" aria-label="공간"></div>
   <div class="main">
+    <div class="top" id="top">
     <div class="stage" id="stage">
       <div class="views" id="views" role="group" aria-label="보는 자리"></div>
       <div class="zoom" id="zoom" role="group" aria-label="확대 축소"><button type="button" data-z="in" aria-label="확대">+</button><button type="button" data-z="out" aria-label="축소">−</button><button type="button" class="t" data-z="fit">맞춤</button></div>
+    </div>
       <div class="pick" id="pick" hidden><b id="pickName"></b><button type="button" id="szBtn" aria-expanded="false">크기</button><button type="button" id="rot">돌리기</button><button type="button" id="del">빼기</button>
         <div class="sz" id="sz" hidden><label>가로<input id="szW" inputmode="decimal" autocomplete="off"></label><label>앞뒤<input id="szD" inputmode="decimal" autocomplete="off"></label><label id="szHl">높이<input id="szH" inputmode="decimal" autocomplete="off"></label><button type="button" id="szBase">기본</button><small id="szNote"></small></div></div>
     </div>
@@ -4271,7 +4286,7 @@ function ui(force) {
   const row = (o) => (o[3] && isBlind()) || (o[0] === "len" && (room().counter || room().balc)) ? "" : `<div class="opt"><span>${o[1]}</span><div class="g">${o[2].map(([v,t],i) => `<button type="button" data-k="${o[0]}" data-o="${i}" aria-pressed="${S[o[0]] === v}">${t}</button>`).join("")}</div></div>`;
   $("opts").innerHTML = row(OPT[0]) + sw("fab", isBlind() ? "색" : "커튼 색", FAB) + (layout().some((a) => F[a[0]].bed) ? sw("bed","침구 색",BEDC) : "") + OPT.slice(1).map(row).join(""); if (MINI) [...$("opts").children].slice(2).forEach((n) => n.remove());
   $("openL").textContent = isBlind() ? "내림" : "닫힘"; $("openR").textContent = isBlind() ? "올림" : "활짝"; $("open").value = S.open;
-  const a = layout()[sel]; $("pick").hidden = !a; if (a) { const z = dims(a); $("pickName").innerHTML = `${F[a[0]].n}<small>${mm(z.w)}×${mm(z.d)}</small>`;
+  const a = layout()[sel]; $("pick").hidden = !a; $("top").classList.toggle("ed", !!a && szOpen); if (a) { const z = dims(a); $("pickName").innerHTML = `${F[a[0]].n}<small>${mm(z.w)}×${mm(z.d)}</small>`;
     $("sz").hidden = !szOpen; $("szBtn").setAttribute("aria-expanded", szOpen); $("szHl").hidden = !!F[a[0]].flat; $("szNote").textContent = "단위 mm · " + SZ.slice(0, F[a[0]].flat ? 2 : 3).map((s,i) => `${s[3]} ${range(a[0],i).map(mm).join("~")}`).join(" · ");
     SZ.forEach(([id,k]) => { if (force || document.activeElement !== $(id)) $(id).value = z[k]; }); }
   $("tag").textContent = room().mine ? "직접 잰 값" : "예시 수치"; $("title").textContent = "커튼 3D · " + TYPE;
