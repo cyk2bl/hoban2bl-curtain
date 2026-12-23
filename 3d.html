@@ -127,7 +127,7 @@
   .panel{padding-top:2px}
   .sel4{display:grid;grid-template-columns:1fr 1.5fr .9fr .9fr;gap:6px;margin-top:12px}
   .sel4 select{width:100%;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:14px;color:var(--ink);padding:0 6px}
-  .sum{background:#fff8e8;border-radius:11px;padding:10px 12px;margin:10px 0 0;font-size:13px;color:#6b4a10}.sum b{color:#4f3503;display:block}
+  .sum{background:#fff8e8;border-radius:11px;padding:10px 12px;margin:10px 0 0;font-size:13px;color:#6b4a10}.sum b{color:#4f3503;display:block}.sum small{display:block;margin-top:5px;font-size:12px;line-height:1.5;word-break:keep-all}
   .srs{display:grid;gap:2px;margin-top:8px}
   .srs button{display:grid;grid-template-columns:62px 1fr 88px;gap:8px;align-items:center;min-height:36px;border:0;border-radius:8px;background:none;text-align:left;font-size:13px;padding:0 8px}
   .srs button[aria-pressed="true"]{background:var(--soft)}
@@ -4825,7 +4825,7 @@ function sunText() {
   $("clk").textContent = clock(S.min); $("now").textContent = t; $("now").classList.toggle("sun", pc >= 3 && L.inc > .02 && h.alt > -.5);
 }
 function sunPanel() {
-  const rs = Object.keys(ROOMS).map((n) => [n, curve(n)]), o = curve(S.room); $("sunSum").innerHTML = o.sum < 10 ? `<b>${S.mon + 1}월에는 ${S.room} 창에 해가 거의 안 들어요.</b>` : `<b>${S.mon + 1}월 ${S.room} 창에 하루 약 ${dur(o.sum)} 해가 들어요.</b> ${o.span.map((s) => clock(s[0]) + "~" + clock(s[1])).join(", ")}`;
+  const rs = Object.keys(ROOMS).map((n) => [n, curve(n)]), o = curve(S.room); $("sunSum").innerHTML = o.sum < 10 ? `<b>${S.mon + 1}월에는 ${S.room} 창에 해가 거의 안 들어요.</b>` : `<b>${S.mon + 1}월 ${S.room} 창에 하루 약 ${dur(o.sum)} 해가 들어요.</b> ${o.span.map((s) => clock(s[0]) + "~" + clock(s[1])).join(", ")}<small>해 뜰 때부터 질 때까지 모두 센 시간이에요. 일조 기준 시간(오전 8시 반~오후 4시 반쯤)만 세는 3D 햇빛의 시간과는 다를 수 있어요.</small>`;
   const mx = 600; $("sunRooms").innerHTML = rs.map(([n, c]) => `<button type="button" data-r="${n}" aria-pressed="${n === S.room}"><span>${n}</span><i><u style="width:${Math.min(100, c.sum / mx * 100)}%"></u></i><b>${dur(c.sum)}</b></button>`).join("");
 }
 function setTime(m, soft) { S.min = Math.max(T0, Math.min(T1, m)); $("time").value = S.min; relight(); sunText(); wake(); if (!soft) save(); }
